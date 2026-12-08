@@ -1,10 +1,15 @@
 import os
+import sys
 import tempfile
 import unittest
 from pathlib import Path
 
-from fastapi import HTTPException, Request, UploadFile
-from pydantic import ValidationError
+ROOT_DIR = Path(__file__).resolve().parent.parent
+if str(ROOT_DIR) not in sys.path:
+    sys.path.insert(0, str(ROOT_DIR))
+
+from fastapi import HTTPException, Request, UploadFile  # noqa: E402
+from pydantic import ValidationError  # noqa: E402
 
 _TMP_DIR = tempfile.TemporaryDirectory()
 os.environ["ECOLOOP_DB_PATH"] = str(Path(_TMP_DIR.name) / "test_ecoloop.db")
@@ -15,7 +20,21 @@ from backend.auth import decode_access_token, require_roles  # noqa: E402
 from backend.database import _adapt_sql  # noqa: E402
 from backend.rate_limit import rate_limit, reset_rate_limits  # noqa: E402
 from backend.routes import auth_routes, lots_routes, matching_routes, transactions_routes  # noqa: E402
-from backend.schemas import RegisterRequest  # noqa: E402
+from backend.schemas import (  # noqa: E402
+    CreateLotRequest,
+    LoginRequest,
+    ManualScreenRequest,
+    OfferRequest,
+    OfferResponseRequest,
+    PickupRecordRequest,
+    ReceiptConfirmRequest,
+    RegisterRequest,
+    RequirementRequest,
+    ResolveDisputeRequest,
+    ReuseEvidenceRequest,
+    VerifyLotRequest,
+    VerifyReuseRequest,
+)
 
 
 class EcoLoopChainTests(unittest.TestCase):
@@ -32,7 +51,6 @@ class EcoLoopChainTests(unittest.TestCase):
         health = main.health_check()
         self.assertEqual(health["status"], "running")
 
-        # Self-registering as admin must be rejected by schema validation
         with self.assertRaises(ValidationError):
             RegisterRequest(
                 email="hack@ecoloop.demo",
@@ -41,7 +59,6 @@ class EcoLoopChainTests(unittest.TestCase):
                 role="admin",
             )
 
-        # Short password rejected
         with self.assertRaises(ValidationError):
             RegisterRequest(
                 email="short@ecoloop.demo",
@@ -50,9 +67,8 @@ class EcoLoopChainTests(unittest.TestCase):
                 role="generator",
             )
 
-        # Wrong password rejected (401)
         self._expect_http(
-            lambda: auth_routes.login(auth_routes.LoginRequest(email="generator@ecoloop.demo", password="wrong")),
+            lambda: auth_routes.login(LoginRequest(email="generator@ecoloop.demo", password="wrong")),
             401,
         )
 
@@ -64,7 +80,7 @@ class EcoLoopChainTests(unittest.TestCase):
         return UploadFile(filename=filename, file=spooled)
 
     def test_02_upload_magic_bytes_and_extension_validation(self):
-        gen_auth = auth_routes.login(auth_routes.LoginRequest(email="generator@ecoloop.demo", password="EcoLoopDemo@2026"))
+        gen_auth = auth_routes.login(LoginRequest(email="generator@ecoloop.demo", password="EcoLoopDemo@2026"))
         gen_tok = decode_access_token(gen_auth["access_token"])
 
         bad_ext = self._make_upload("payload.exe", b"MZ1234")
@@ -93,7 +109,6 @@ class EcoLoopChainTests(unittest.TestCase):
         )
 
     def test_04_full_industrial_lifecycle_and_idor_guards(self):
-        # Register a second buyer & new generator
         new_gen = auth_routes.register(
             RegisterRequest(
                 email="auditgen@industry.demo",
@@ -114,22 +129,20 @@ class EcoLoopChainTests(unittest.TestCase):
         other_buy_tok = decode_access_token(other_buyer["access_token"])
 
         buy_tok = decode_access_token(
-            auth_routes.login(auth_routes.LoginRequest(email="buyer@ecoloop.demo", password="EcoLoopDemo@2026"))["access_token"]
+            auth_routes.login(LoginRequest(email="buyer@ecoloop.demo", password="EcoLoopDemo@2026"))["access_token"]
         )
         col_tok = decode_access_token(
-            auth_routes.login(auth_routes.LoginRequest(email="collector@ecoloop.demo", password="EcoLoopDemo@2026"))["access_token"]
+            auth_routes.login(LoginRequest(email="collector@ecoloop.demo", password="EcoLoopDemo@2026"))["access_token"]
         )
         adm_tok = decode_access_token(
-            auth_routes.login(auth_routes.LoginRequest(email="admin@ecoloop.demo", password="EcoLoopDemo@2026"))["access_token"]
+            auth_routes.login(LoginRequest(email="admin@ecoloop.demo", password="EcoLoopDemo@2026"))["access_token"]
         )
 
-        # Role enforcement checks
         self._expect_http(lambda: require_roles("admin")(buy_tok), 403)
         self._expect_http(lambda: require_roles("collector")(new_gen_tok), 403)
 
-        # Create draft -> verify hidden from marketplace -> submit -> manual fallback -> verify
         draft = lots_routes.create_scrap_lot(
-            lots_routes.CreateLotRequest(
+            CreateLotRequest(
                 title="Audit Aluminium 6061 Batch",
                 category="Metal",
                 subtype="Aluminium 6061",
@@ -155,7 +168,7 @@ class EcoLoopChainTests(unittest.TestCase):
         lots_routes.submit_draft_lot(lot_id, token=new_gen_tok)
         lots_routes.manual_screen_lot(
             lot_id,
-            lots_routes.ManualScreenRequest(
+            ManualScreenRequest(
                 suggested_categories=["Aluminium 6061"],
                 visible_characteristics=["Dry CNC offcuts"],
                 missing_specifications=["Spectrometer assay"],
@@ -166,10 +179,9 @@ class EcoLoopChainTests(unittest.TestCase):
             token=new_gen_tok,
         )
 
-        # Offer before verification blocked
         self._expect_http(
             lambda: matching_routes.create_offer(
-                matching_routes.OfferRequest(
+                OfferRequest(
                     lot_id=lot_id,
                     requested_quantity_kg=200,
                     proposed_price_basis="INR 180/kg",
@@ -183,7 +195,7 @@ class EcoLoopChainTests(unittest.TestCase):
 
         lots_routes.verify_scrap_lot(
             lot_id,
-            lots_routes.VerifyLotRequest(
+            VerifyLotRequest(
                 verified_grade="Grade A / Al-6061",
                 purity_percent=98.2,
                 tester_notes="Verified clean offcuts",
@@ -193,9 +205,8 @@ class EcoLoopChainTests(unittest.TestCase):
         )
         self.assertTrue(any(l["id"] == lot_id for l in lots_routes.list_lots(marketplace_only=True)["lots"]))
 
-        # Requirement & IDOR check
         req = matching_routes.create_requirement(
-            matching_routes.RequirementRequest(
+            RequirementRequest(
                 material_category="Metal",
                 subtype="Aluminium 6061",
                 required_specs="Grade A Al-6061 dry",
@@ -215,9 +226,8 @@ class EcoLoopChainTests(unittest.TestCase):
         self.assertFalse(matched["excluded"])
         self.assertGreater(matched["score"], 70)
 
-        # Offer -> Accept -> Collector -> Receipt discrepancy dispute -> Resolve -> Reuse -> Impact
         off = matching_routes.create_offer(
-            matching_routes.OfferRequest(
+            OfferRequest(
                 lot_id=lot_id,
                 requested_quantity_kg=240,
                 proposed_price_basis="INR 185/kg",
@@ -228,14 +238,14 @@ class EcoLoopChainTests(unittest.TestCase):
         )
         tx_id = matching_routes.respond_to_offer(
             off["offer"]["id"],
-            matching_routes.OfferResponseRequest(action="accept", note="Accepted"),
+            OfferResponseRequest(action="accept", note="Accepted"),
             token=new_gen_tok,
         )["transaction"]["id"]
 
         transactions_routes.collector_accept_task(tx_id, token=col_tok)
         transactions_routes.collector_record_pickup(
             tx_id,
-            transactions_routes.PickupRecordRequest(
+            PickupRecordRequest(
                 actual_collected_kg=238.0,
                 pickup_notes="Weighbridge #WB-11",
                 pickup_evidence=[],
@@ -246,7 +256,7 @@ class EcoLoopChainTests(unittest.TestCase):
 
         rcpt = transactions_routes.buyer_confirm_receipt(
             tx_id,
-            transactions_routes.ReceiptConfirmRequest(
+            ReceiptConfirmRequest(
                 received_quantity_kg=235.0,
                 accepted_quantity_kg=235.0,
                 discrepancy_note="3 kg moisture loss",
@@ -255,25 +265,24 @@ class EcoLoopChainTests(unittest.TestCase):
         )
         self.assertTrue(rcpt["dispute_created"])
 
-        # Other unrelated buyer must NOT see this dispute
         self.assertFalse(
             any(d["transaction_id"] == tx_id for d in transactions_routes.list_disputes(token=other_buy_tok)["disputes"])
         )
         open_d = next(d for d in transactions_routes.list_disputes(token=adm_tok)["disputes"] if d["transaction_id"] == tx_id)
         transactions_routes.resolve_dispute(
             open_d["id"],
-            transactions_routes.ResolveDisputeRequest(resolution_notes="Net weight agreed"),
+            ResolveDisputeRequest(resolution_notes="Net weight agreed"),
             token=adm_tok,
         )
 
         transactions_routes.submit_reuse_evidence(
             tx_id,
-            transactions_routes.ReuseEvidenceRequest(reuse_summary="Melted in furnace #F2", reuse_evidence=[]),
+            ReuseEvidenceRequest(reuse_summary="Melted in furnace #F2", reuse_evidence=[]),
             token=buy_tok,
         )
         transactions_routes.verify_reuse_evidence(
             tx_id,
-            transactions_routes.VerifyReuseRequest(approve=True, reviewer_notes="Verified"),
+            VerifyReuseRequest(approve=True, reviewer_notes="Verified"),
             token=adm_tok,
         )
 
