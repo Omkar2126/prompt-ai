@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../api/client';
+import FeedbackBanner from '../components/FeedbackBanner';
 import StatusBadge from '../components/StatusBadge';
 import { useAuth } from '../context/AuthContext';
 import type { ScrapLot } from '../types';
@@ -98,7 +99,7 @@ export default function AiScreeningPage() {
         )}
       </div>
 
-      {error && <div className="surface-card p-3 text-xs text-red-400">{error}</div>}
+      <FeedbackBanner error={error} />
 
       <div className="grid lg:grid-cols-12 gap-4">
         <div className="lg:col-span-4 surface-card p-4 space-y-2">
@@ -234,7 +235,7 @@ export default function AiScreeningPage() {
                       <span className="font-semibold">
                         Structured Screening JSON ({selectedLot.ai_screening.source})
                       </span>
-                      <span className="px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-400 text-[11px] font-medium">
+                      <span className="px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-400 text-[11px] font-medium">
                         Advisory Only — Not Material Certification
                       </span>
                     </div>
@@ -255,7 +256,7 @@ export default function AiScreeningPage() {
                       <strong>Uncertainty Notes:</strong> {selectedLot.ai_screening.uncertainty_notes}
                     </div>
                     {selectedLot.ai_screening.hazard_or_residue_flags.length > 0 && (
-                      <div className="text-amber-400">
+                      <div className="text-amber-700 dark:text-amber-400">
                         <strong>Hazard / Residue Flags:</strong>{' '}
                         {selectedLot.ai_screening.hazard_or_residue_flags.join(' · ')}
                       </div>

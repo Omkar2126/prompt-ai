@@ -2,6 +2,7 @@ import { ArrowRight, Building2, CheckSquare, FilePlus2, Handshake, Shield, Store
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../api/client';
+import AuthRequiredCard from '../components/AuthRequiredCard';
 import StatusBadge from '../components/StatusBadge';
 import { useAuth } from '../context/AuthContext';
 import type { Offer, ScrapLot, Transaction } from '../types';
@@ -42,22 +43,11 @@ export default function RoleDashboardPage() {
 
   if (!user) {
     return (
-      <main className="px-6 md:px-8 pb-10">
-        <div className="surface-card p-6 animate-enter space-y-3 text-xs">
-          <h2 className="text-base font-semibold">Sign in to access your Role-Based Dashboard</h2>
-          <p style={{ color: 'var(--text-secondary)' }}>
-            Dedicated operational dashboards are enforced for Generator, Manufacturer/Buyer, Collector, and Admin/Verifier accounts.
-          </p>
-          <button
-            type="button"
-            onClick={() => navigate('/login')}
-            className="px-4 py-2 rounded-xl text-white font-semibold cursor-pointer"
-            style={{ background: 'var(--accent-green)' }}
-          >
-            Open Sign In / Role Demo
-          </button>
-        </div>
-      </main>
+      <AuthRequiredCard
+        title="Sign in to access your Role-Based Dashboard"
+        message="Dedicated operational dashboards are enforced for Generator, Manufacturer/Buyer, Collector, and Admin/Verifier accounts."
+        ctaLabel="Open Sign In / Role Demo"
+      />
     );
   }
 
@@ -92,7 +82,7 @@ export default function RoleDashboardPage() {
     <main className="px-6 md:px-8 pb-10 space-y-5">
       <div className="surface-card p-5 animate-enter delay-1 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <div className="text-[11px] uppercase tracking-wider text-emerald-400 font-semibold">
+          <div className="text-[11px] uppercase tracking-wider text-emerald-700 dark:text-emerald-400 font-semibold">
             {user.role} Workspace
           </div>
           <h2 className="text-lg font-semibold mt-0.5">{organization?.name || user.full_name}</h2>

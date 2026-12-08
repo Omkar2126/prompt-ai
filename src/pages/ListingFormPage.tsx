@@ -2,6 +2,8 @@ import { Upload } from 'lucide-react';
 import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { api, resolveMediaUrl } from '../api/client';
+import AuthRequiredCard from '../components/AuthRequiredCard';
+import FeedbackBanner from '../components/FeedbackBanner';
 import { useAuth } from '../context/AuthContext';
 
 export default function ListingFormPage() {
@@ -55,22 +57,11 @@ export default function ListingFormPage() {
 
   if (!user || (user.role !== 'generator' && user.role !== 'admin')) {
     return (
-      <main className="px-6 md:px-8 pb-10">
-        <div className="surface-card p-6 text-xs space-y-3">
-          <h2 className="text-base font-semibold">Generator Authorization Required</h2>
-          <p style={{ color: 'var(--text-secondary)' }}>
-            Sign in as a Generator (Company A) or Admin to create or edit industrial waste listings.
-          </p>
-          <button
-            type="button"
-            onClick={() => navigate('/login')}
-            className="px-4 py-2 rounded-xl text-white font-semibold cursor-pointer"
-            style={{ background: 'var(--accent-green)' }}
-          >
-            Sign In as Generator
-          </button>
-        </div>
-      </main>
+      <AuthRequiredCard
+        title="Generator Authorization Required"
+        message="Sign in as a Generator (Company A) or Admin to create or edit industrial waste listings."
+        ctaLabel="Sign In as Generator"
+      />
     );
   }
 
@@ -166,11 +157,7 @@ export default function ListingFormPage() {
           </div>
         </div>
 
-        {error && (
-          <div className="text-xs px-3 py-2 rounded-lg bg-red-500/15 text-red-400 border border-red-500/30">
-            {error}
-          </div>
-        )}
+        <FeedbackBanner error={error} />
 
         <form onSubmit={onFormSubmit} className="space-y-4 text-xs">
           <div className="grid sm:grid-cols-2 gap-3">
@@ -379,6 +366,7 @@ export default function ListingFormPage() {
                     />
                     <button
                       type="button"
+                      aria-label="Remove uploaded image"
                       onClick={() => setImages((prev) => prev.filter((u) => u !== url))}
                       className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-red-500 text-white text-[10px] cursor-pointer"
                     >

@@ -49,7 +49,7 @@ export default function ImpactPage() {
         </div>
 
         <div className="surface-card p-6 animate-enter delay-2 space-y-2">
-          <div className="text-xs uppercase tracking-wider text-amber-400 font-semibold">
+          <div className="text-xs uppercase tracking-wider text-amber-700 dark:text-amber-400 font-semibold">
             Pipeline Estimate (Unverified Reuse)
           </div>
           <div className="text-3xl font-bold">

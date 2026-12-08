@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../api/client';
+import FeedbackBanner from '../components/FeedbackBanner';
 import StatusBadge from '../components/StatusBadge';
 import { useAuth } from '../context/AuthContext';
 import type { ScrapLot } from '../types';
@@ -93,15 +94,13 @@ export default function VerificationPage() {
         </div>
       </div>
 
-      {error && (
-        <div className="surface-card p-3 text-xs text-red-400">{error}</div>
-      )}
+      <FeedbackBanner error={error} />
 
       {taskView === 'list' ? (
         <div className="grid md:grid-cols-2 gap-4">
           <div className="surface-card p-5 animate-enter delay-1 space-y-3">
             <div className="flex items-center justify-between">
-              <div className="text-xs font-semibold text-amber-400">
+              <div className="text-xs font-semibold text-amber-700 dark:text-amber-400">
                 Pending Quality Tester Upload ({pendingLots.length})
               </div>
               {(!user || user.role !== 'admin') && (
@@ -172,7 +171,7 @@ export default function VerificationPage() {
                         <button
                           type="button"
                           onClick={() => void handleVerify(lot, false)}
-                          className="px-3 py-1.5 rounded-lg bg-red-500/20 text-red-400 font-medium cursor-pointer"
+                          className="px-3 py-1.5 rounded-lg bg-red-500/20 text-red-700 dark:text-red-400 font-medium cursor-pointer"
                         >
                           Reject
                         </button>
@@ -185,7 +184,7 @@ export default function VerificationPage() {
           </div>
 
           <div className="surface-card p-5 animate-enter delay-2 space-y-3">
-            <div className="text-xs font-semibold text-emerald-400">
+            <div className="text-xs font-semibold text-emerald-700 dark:text-emerald-400">
               Verified & Released Lots ({verifiedLots.length})
             </div>
             {verifiedLots.map((lot) => (

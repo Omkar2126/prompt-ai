@@ -40,18 +40,20 @@ export default function MarketplacePage() {
     <main className="px-6 md:px-8 pb-10 space-y-5">
       <div className="surface-card p-4 animate-enter delay-1 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 text-xs">
         <div className="lg:col-span-2 relative flex items-center">
-          <Search className="w-3.5 h-3.5 absolute left-3 opacity-60" />
+          <Search className="w-3.5 h-3.5 absolute left-3 opacity-60" aria-hidden="true" />
           <input
+            aria-label="Search material name or alloy"
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder="Search material name or alloy..."
-            className="w-full subtle-box pl-8 pr-3 py-2 focus:outline-none"
+            className="w-full subtle-box pl-8 pr-3 py-2"
           />
         </div>
         <select
+          aria-label="Filter by category"
           value={category}
           onChange={(e) => setCategory(e.target.value)}
-          className="subtle-box px-3 py-2 focus:outline-none"
+          className="subtle-box px-3 py-2"
         >
           <option value="">All Categories</option>
           <option value="Metal">Metal</option>
@@ -60,24 +62,27 @@ export default function MarketplacePage() {
           <option value="Textile">Textile</option>
         </select>
         <input
+          aria-label="Filter by region"
           value={region}
           onChange={(e) => setRegion(e.target.value)}
           placeholder="Region (e.g. Pune)"
-          className="subtle-box px-3 py-2 focus:outline-none"
+          className="subtle-box px-3 py-2"
         />
         <input
+          aria-label="Filter by condition"
           value={condition}
           onChange={(e) => setCondition(e.target.value)}
           placeholder="Condition (e.g. dry)"
-          className="subtle-box px-3 py-2 focus:outline-none"
+          className="subtle-box px-3 py-2"
         />
         <div className="flex gap-2">
           <input
+            aria-label="Minimum quantity in kg"
             type="number"
             value={minQty}
             onChange={(e) => setMinQty(e.target.value)}
             placeholder="Min kg"
-            className="w-full subtle-box px-3 py-2 focus:outline-none"
+            className="w-full subtle-box px-3 py-2"
           />
           <button
             type="button"
@@ -108,7 +113,7 @@ export default function MarketplacePage() {
               <div className="flex items-start justify-between gap-2">
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="text-[11px] uppercase tracking-wider text-emerald-400 font-semibold">
+                    <span className="text-[11px] uppercase tracking-wider text-emerald-700 dark:text-emerald-400 font-semibold">
                       {lot.category} · {lot.verified_grade || lot.subtype}
                     </span>
                     <StatusBadge status={lot.status} />

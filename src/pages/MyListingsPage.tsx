@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../api/client';
+import AuthRequiredCard from '../components/AuthRequiredCard';
+import FeedbackBanner from '../components/FeedbackBanner';
 import StatusBadge from '../components/StatusBadge';
 import { useAuth } from '../context/AuthContext';
 import type { ScrapLot } from '../types';
@@ -35,19 +37,10 @@ export default function MyListingsPage() {
 
   if (!user || (user.role !== 'generator' && user.role !== 'admin')) {
     return (
-      <main className="px-6 md:px-8 pb-10">
-        <div className="surface-card p-6 text-xs space-y-3">
-          <div>Sign in as a Generator to view and manage your material drafts and submissions.</div>
-          <button
-            type="button"
-            onClick={() => navigate('/login')}
-            className="px-4 py-2 rounded-xl text-white font-semibold cursor-pointer"
-            style={{ background: 'var(--accent-green)' }}
-          >
-            Sign In
-          </button>
-        </div>
-      </main>
+      <AuthRequiredCard
+        title="Generator Access Required"
+        message="Sign in as a Generator to view and manage your material drafts and submissions."
+      />
     );
   }
 
@@ -73,9 +66,7 @@ export default function MyListingsPage() {
         </button>
       </div>
 
-      {error && (
-        <div className="surface-card p-4 text-xs text-red-400">{error}</div>
-      )}
+      <FeedbackBanner error={error} />
 
       {loading ? (
         <div className="surface-card p-6 text-xs" style={{ color: 'var(--text-secondary)' }}>

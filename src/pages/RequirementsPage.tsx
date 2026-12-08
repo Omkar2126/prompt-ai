@@ -1,6 +1,8 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../api/client';
+import AuthRequiredCard from '../components/AuthRequiredCard';
+import FeedbackBanner from '../components/FeedbackBanner';
 import { useAuth } from '../context/AuthContext';
 import type { BuyerRequirement } from '../types';
 
@@ -36,19 +38,11 @@ export default function RequirementsPage() {
 
   if (!user) {
     return (
-      <main className="px-6 md:px-8 pb-10">
-        <div className="surface-card p-6 text-xs space-y-3">
-          <div>Sign in as a Manufacturer / Buyer to submit material requirements and run the matching engine.</div>
-          <button
-            type="button"
-            onClick={() => navigate('/login')}
-            className="px-4 py-2 rounded-xl text-white font-semibold cursor-pointer"
-            style={{ background: 'var(--accent-green)' }}
-          >
-            Sign In as Buyer
-          </button>
-        </div>
-      </main>
+      <AuthRequiredCard
+        title="Buyer Sign-In Required"
+        message="Sign in as a Manufacturer / Buyer to submit material requirements and run the matching engine."
+        ctaLabel="Sign In as Buyer"
+      />
     );
   }
 
@@ -78,7 +72,7 @@ export default function RequirementsPage() {
     <main className="px-6 md:px-8 pb-10 grid lg:grid-cols-12 gap-5">
       <div className="lg:col-span-6 surface-card p-6 animate-enter delay-1 space-y-4">
         <h2 className="text-base font-semibold">Submit Buyer Material Requirement</h2>
-        {error && <div className="text-xs text-red-400">{error}</div>}
+        <FeedbackBanner error={error} />
 
         <form onSubmit={handleCreate} className="space-y-3 text-xs">
           <div className="grid grid-cols-2 gap-3">

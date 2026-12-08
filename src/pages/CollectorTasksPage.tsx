@@ -1,14 +1,14 @@
 import { Upload } from 'lucide-react';
 import { useEffect, useState, type ChangeEvent } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { api, resolveMediaUrl } from '../api/client';
+import AuthRequiredCard from '../components/AuthRequiredCard';
+import FeedbackBanner from '../components/FeedbackBanner';
 import StatusBadge from '../components/StatusBadge';
 import { useAuth } from '../context/AuthContext';
 import type { Transaction } from '../types';
 
 export default function CollectorTasksPage() {
   const { user } = useAuth();
-  const navigate = useNavigate();
 
   const [txs, setTxs] = useState<Transaction[]>([]);
   const [weightMap, setWeightMap] = useState<Record<string, string>>({});
@@ -33,19 +33,11 @@ export default function CollectorTasksPage() {
 
   if (!user || (user.role !== 'collector' && user.role !== 'admin')) {
     return (
-      <main className="px-6 md:px-8 pb-10">
-        <div className="surface-card p-6 text-xs space-y-3">
-          <div>Sign in as a Collector / Recovery Partner to accept pickup tasks and record weighment & handover.</div>
-          <button
-            type="button"
-            onClick={() => navigate('/login')}
-            className="px-4 py-2 rounded-xl text-white font-semibold cursor-pointer"
-            style={{ background: 'var(--accent-green)' }}
-          >
-            Sign In as Collector
-          </button>
-        </div>
-      </main>
+      <AuthRequiredCard
+        title="Collector Authorization Required"
+        message="Sign in as a Collector / Recovery Partner to accept pickup tasks and record weighment & handover."
+        ctaLabel="Sign In as Collector"
+      />
     );
   }
 
@@ -86,15 +78,7 @@ export default function CollectorTasksPage() {
 
   return (
     <main className="px-6 md:px-8 pb-10 space-y-4">
-      {error && <div className="surface-card p-3 text-xs text-red-400">{error}</div>}
-      {notice && (
-        <div
-          className="surface-card p-3 text-xs font-medium"
-          style={{ background: 'var(--accent-mint)', color: '#16a34a' }}
-        >
-          {notice}
-        </div>
-      )}
+      <FeedbackBanner error={error} notice={notice} />
 
       {txs.length === 0 ? (
         <div className="surface-card p-6 text-xs" style={{ color: 'var(--text-secondary)' }}>
@@ -106,7 +90,7 @@ export default function CollectorTasksPage() {
             <div key={tx.id} className="surface-card p-5 space-y-3 text-xs">
               <div className="flex items-start justify-between gap-2">
                 <div>
-                  <div className="text-[11px] font-semibold text-emerald-400">
+                  <div className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
                     {tx.id} · Lot {tx.lot_id}
                   </div>
                   <h3 className="text-sm font-semibold mt-0.5">{tx.lot_title || tx.lot_id}</h3>

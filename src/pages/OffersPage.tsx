@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../api/client';
+import AuthRequiredCard from '../components/AuthRequiredCard';
+import FeedbackBanner from '../components/FeedbackBanner';
 import StatusBadge from '../components/StatusBadge';
 import { useAuth } from '../context/AuthContext';
 import type { Offer } from '../types';
@@ -50,25 +52,16 @@ export default function OffersPage() {
 
   if (!user) {
     return (
-      <main className="px-6 md:px-8 pb-10">
-        <div className="surface-card p-6 text-xs space-y-3">
-          <div>Sign in as a Buyer or Generator to view and respond to offers.</div>
-          <button
-            type="button"
-            onClick={() => navigate('/login')}
-            className="px-4 py-2 rounded-xl text-white font-semibold cursor-pointer"
-            style={{ background: 'var(--accent-green)' }}
-          >
-            Sign In
-          </button>
-        </div>
-      </main>
+      <AuthRequiredCard
+        title="Sign In to Manage Offers"
+        message="Sign in as a Buyer or Generator to view and respond to offers."
+      />
     );
   }
 
   return (
     <main className="px-6 md:px-8 pb-10 space-y-4">
-      {error && <div className="surface-card p-3 text-xs text-red-400">{error}</div>}
+      <FeedbackBanner error={error} />
 
       {loading ? (
         <div className="surface-card p-6 text-xs" style={{ color: 'var(--text-secondary)' }}>
@@ -92,7 +85,7 @@ export default function OffersPage() {
             <div key={offer.id} className={`surface-card p-5 animate-enter delay-${(idx % 4) + 1} space-y-3 text-xs`}>
               <div className="flex items-start justify-between gap-2">
                 <div>
-                  <div className="text-[11px] font-semibold text-emerald-400">
+                  <div className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
                     {offer.id} · Lot {offer.lot_id}
                   </div>
                   <h3 className="text-sm font-semibold mt-0.5">{offer.lot_title || offer.lot_id}</h3>
@@ -107,7 +100,7 @@ export default function OffersPage() {
                 <div><strong>Terms:</strong> {offer.terms}</div>
                 <div><strong>Acceptance Criteria:</strong> {offer.acceptance_criteria}</div>
                 {offer.generator_response_note && (
-                  <div className="text-emerald-400 pt-1">
+                  <div className="text-emerald-700 dark:text-emerald-400 pt-1">
                     <strong>Generator Note:</strong> {offer.generator_response_note}
                   </div>
                 )}
@@ -141,7 +134,7 @@ export default function OffersPage() {
                       <button
                         type="button"
                         onClick={() => void handleRespond(offer.id, 'reject')}
-                        className="px-3 py-1.5 rounded-lg bg-red-500/20 text-red-400 font-medium cursor-pointer"
+                        className="px-3 py-1.5 rounded-lg bg-red-500/20 text-red-700 dark:text-red-400 font-medium cursor-pointer"
                       >
                         Reject
                       </button>

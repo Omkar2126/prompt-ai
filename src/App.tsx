@@ -171,6 +171,9 @@ function WorkspaceShell() {
 
   return (
     <div className="flex min-h-screen w-full">
+      <a href="#main-content" className="skip-link">
+        Skip to main content
+      </a>
       <div className="scrap-bg-layer" aria-hidden="true" />
       <div className="scrap-bg-scrim" aria-hidden="true" />
 
@@ -185,26 +188,28 @@ function WorkspaceShell() {
           onOpenModal={() => setIsModalOpen(true)}
         />
 
-        <Routes>
-          <Route path="/" element={<OverviewPage counterKey={counterKey} />} />
-          <Route path="/login" element={<AuthPage />} />
-          <Route path="/onboarding" element={<OnboardingPage />} />
-          <Route path="/dashboard" element={<RoleDashboardPage />} />
-          <Route path="/listings/new" element={<ListingFormPage />} />
-          <Route path="/listings/mine" element={<MyListingsPage />} />
-          <Route path="/marketplace" element={<MarketplacePage />} />
-          <Route path="/materials/:id" element={<MaterialDetailPage />} />
-          <Route path="/ai-screening" element={<AiScreeningPage />} />
-          <Route path="/verification" element={<VerificationPage />} />
-          <Route path="/requirements" element={<RequirementsPage />} />
-          <Route path="/matching" element={<MatchingResultsPage />} />
-          <Route path="/offers" element={<OffersPage />} />
-          <Route path="/transactions" element={<TransactionsPage />} />
-          <Route path="/collector" element={<CollectorTasksPage />} />
-          <Route path="/traceability" element={<TraceabilityPage />} />
-          <Route path="/impact" element={<ImpactPage />} />
-          <Route path="/admin" element={<AdminPage />} />
-        </Routes>
+        <div id="main-content" tabIndex={-1} className="focus:outline-none">
+          <Routes>
+            <Route path="/" element={<OverviewPage counterKey={counterKey} />} />
+            <Route path="/login" element={<AuthPage />} />
+            <Route path="/onboarding" element={<OnboardingPage />} />
+            <Route path="/dashboard" element={<RoleDashboardPage />} />
+            <Route path="/listings/new" element={<ListingFormPage />} />
+            <Route path="/listings/mine" element={<MyListingsPage />} />
+            <Route path="/marketplace" element={<MarketplacePage />} />
+            <Route path="/materials/:id" element={<MaterialDetailPage />} />
+            <Route path="/ai-screening" element={<AiScreeningPage />} />
+            <Route path="/verification" element={<VerificationPage />} />
+            <Route path="/requirements" element={<RequirementsPage />} />
+            <Route path="/matching" element={<MatchingResultsPage />} />
+            <Route path="/offers" element={<OffersPage />} />
+            <Route path="/transactions" element={<TransactionsPage />} />
+            <Route path="/collector" element={<CollectorTasksPage />} />
+            <Route path="/traceability" element={<TraceabilityPage />} />
+            <Route path="/impact" element={<ImpactPage />} />
+            <Route path="/admin" element={<AdminPage />} />
+          </Routes>
+        </div>
       </div>
 
       <NewListingModal

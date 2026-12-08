@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { api } from '../api/client';
+import AuthRequiredCard from '../components/AuthRequiredCard';
 import { useAuth } from '../context/AuthContext';
 import type { BuyerRequirement, MatchResult } from '../types';
 
@@ -36,19 +37,10 @@ export default function MatchingResultsPage() {
 
   if (!user) {
     return (
-      <main className="px-6 md:px-8 pb-10">
-        <div className="surface-card p-6 text-xs space-y-3">
-          <div>Sign in to run explainable compatibility matching against verified industrial lots.</div>
-          <button
-            type="button"
-            onClick={() => navigate('/login')}
-            className="px-4 py-2 rounded-xl text-white font-semibold cursor-pointer"
-            style={{ background: 'var(--accent-green)' }}
-          >
-            Sign In
-          </button>
-        </div>
-      </main>
+      <AuthRequiredCard
+        title="Sign In to View Matches"
+        message="Sign in to run explainable compatibility matching against verified industrial lots."
+      />
     );
   }
 
@@ -88,7 +80,7 @@ export default function MatchingResultsPage() {
             <div key={m.lot.id} className={`surface-card p-5 animate-enter delay-${(idx % 4) + 1} space-y-3`}>
               <div className="flex items-start justify-between gap-2">
                 <div>
-                  <span className="text-[11px] uppercase tracking-wider text-emerald-400 font-semibold">
+                  <span className="text-[11px] uppercase tracking-wider text-emerald-700 dark:text-emerald-400 font-semibold">
                     {m.lot.id} · {m.lot.category} / {m.lot.subtype}
                   </span>
                   <h3 className="text-base font-semibold mt-0.5">{m.lot.title}</h3>
@@ -105,7 +97,7 @@ export default function MatchingResultsPage() {
               </div>
 
               {m.excluded ? (
-                <div className="subtle-box p-3 text-xs text-red-400">{m.exclusion_reason}</div>
+                <div className="subtle-box p-3 text-xs text-red-700 dark:text-red-400">{m.exclusion_reason}</div>
               ) : (
                 <>
                   <div className="grid grid-cols-5 gap-1.5 text-[10px] text-center">
@@ -141,7 +133,7 @@ export default function MatchingResultsPage() {
                       </div>
                     )}
                     {m.missing_information.length > 0 && (
-                      <div className="text-amber-400">
+                      <div className="text-amber-700 dark:text-amber-400">
                         <strong>Missing Info:</strong> {m.missing_information.join(' · ')}
                       </div>
                     )}

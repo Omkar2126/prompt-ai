@@ -63,7 +63,7 @@ export default function TraceabilityPage() {
               <div key={ev.id} className="subtle-box p-3.5 flex flex-wrap items-start justify-between gap-3">
                 <div className="space-y-1">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <strong className="text-emerald-400">{ev.event_type}</strong>
+                    <strong className="text-emerald-700 dark:text-emerald-400">{ev.event_type}</strong>
                     <span>· Lot {ev.lot_id}</span>
                     {ev.transaction_id && <span>· Tx {ev.transaction_id}</span>}
                     {ev.quantity_kg != null && <span>· {ev.quantity_kg} kg</span>}

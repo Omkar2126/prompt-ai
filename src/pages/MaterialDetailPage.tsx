@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { api, resolveMediaUrl } from '../api/client';
+import FeedbackBanner from '../components/FeedbackBanner';
 import StatusBadge from '../components/StatusBadge';
 import { useAuth } from '../context/AuthContext';
 import type { CustodyEvent, DetailRequest, ScrapLot } from '../types';
@@ -101,30 +102,20 @@ export default function MaterialDetailPage() {
   if (!lot) {
     return (
       <main className="px-6 md:px-8 pb-10">
-        <div className="surface-card p-6 text-xs text-red-400">{error || 'Material not found'}</div>
+        <FeedbackBanner error={error || 'Material not found'} />
       </main>
     );
   }
 
   return (
     <main className="px-6 md:px-8 pb-10 space-y-5">
-      {error && (
-        <div className="surface-card p-3 text-xs text-red-400 border-red-500/30">{error}</div>
-      )}
-      {notice && (
-        <div
-          className="surface-card p-3 text-xs font-medium"
-          style={{ background: 'var(--accent-mint)', color: '#16a34a' }}
-        >
-          {notice}
-        </div>
-      )}
+      <FeedbackBanner error={error} notice={notice} />
 
       <div className="grid lg:grid-cols-12 gap-4">
         <div className="lg:col-span-7 surface-card p-6 space-y-4">
           <div className="flex items-start justify-between gap-2">
             <div>
-              <div className="text-[11px] font-semibold text-emerald-400 uppercase tracking-wider">
+              <div className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 uppercase tracking-wider">
                 {lot.id} · {lot.category} / {lot.subtype}
               </div>
               <h2 className="text-lg font-semibold mt-0.5">{lot.title}</h2>
@@ -158,7 +149,7 @@ export default function MaterialDetailPage() {
             <div><strong>Handling Requirements:</strong> {lot.handling_requirements}</div>
             <div><strong>Description:</strong> {lot.description || 'No additional notes'}</div>
             {lot.tester_notes && (
-              <div className="pt-1 text-emerald-400">
+              <div className="pt-1 text-emerald-700 dark:text-emerald-400">
                 <strong>Verifier Notes ({lot.tester_name}):</strong> {lot.tester_notes}
               </div>
             )}
@@ -186,7 +177,7 @@ export default function MaterialDetailPage() {
                 <span className="font-semibold">
                   AI Advisory Screening ({lot.ai_screening.source})
                 </span>
-                <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-400">
+                <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-400">
                   Advisory Only · Not Certification
                 </span>
               </div>
@@ -197,7 +188,7 @@ export default function MaterialDetailPage() {
                 </div>
               )}
               {lot.ai_screening.hazard_or_residue_flags.length > 0 && (
-                <div className="text-amber-400">
+                <div className="text-amber-700 dark:text-amber-400">
                   <strong>Hazard / Residue Flags:</strong> {lot.ai_screening.hazard_or_residue_flags.join(' · ')}
                 </div>
               )}
@@ -311,7 +302,7 @@ export default function MaterialDetailPage() {
                     <strong>{dr.buyer_company}:</strong> {dr.message}
                   </div>
                   {dr.response ? (
-                    <div className="text-emerald-400">
+                    <div className="text-emerald-700 dark:text-emerald-400">
                       <strong>Generator Reply:</strong> {dr.response}
                     </div>
                   ) : user && (user.role === 'generator' || user.role === 'admin') ? (

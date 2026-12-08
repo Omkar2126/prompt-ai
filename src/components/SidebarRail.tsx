@@ -65,23 +65,25 @@ export default function SidebarRail({ onOpenModal }: SidebarRailProps) {
           onClick={() => navigate('/')}
           className="text-white font-bold text-xs tracking-tight flex flex-col items-center gap-1 cursor-pointer"
           title="ECO LOOP CHAIN"
+          aria-label="ECO LOOP CHAIN home"
         >
           <div className="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center border border-white/20">
-            <Recycle className="w-5 h-5 text-emerald-200" />
+            <Recycle className="w-5 h-5 text-emerald-200" aria-hidden="true" />
           </div>
           <span className="text-[10px] font-semibold tracking-wider opacity-90">EcoLoop</span>
         </button>
 
-        <nav className="flex flex-col items-center gap-1.5 mt-1">
+        <nav aria-label="Workspace Navigation" className="flex flex-col items-center gap-1.5 mt-1">
           {NAV_LINKS.map(({ to, label, Icon }) => (
             <NavLink
               key={to}
               to={to}
               end={to === '/'}
               title={label}
+              aria-label={label}
               className={({ isActive }) => `rail-btn ${isActive ? 'active' : ''}`}
             >
-              <Icon className="w-4 h-4" />
+              <Icon className="w-4 h-4" aria-hidden="true" />
             </NavLink>
           ))}
         </nav>
@@ -93,8 +95,9 @@ export default function SidebarRail({ onOpenModal }: SidebarRailProps) {
           onClick={onOpenModal}
           className="rail-btn bg-emerald-400/20 text-emerald-100"
           title="Quick Upload Scrap Lot"
+          aria-label="Quick Upload Scrap Lot"
         >
-          <Plus className="w-4 h-4" />
+          <Plus className="w-4 h-4" aria-hidden="true" />
         </button>
 
         {user ? (
@@ -106,8 +109,9 @@ export default function SidebarRail({ onOpenModal }: SidebarRailProps) {
             }}
             className="rail-btn"
             title={`Signed in as ${user.full_name} (${user.role}) — Click to sign out`}
+            aria-label="Sign out"
           >
-            <LogOut className="w-4 h-4" />
+            <LogOut className="w-4 h-4" aria-hidden="true" />
           </button>
         ) : (
           <button
@@ -115,8 +119,9 @@ export default function SidebarRail({ onOpenModal }: SidebarRailProps) {
             onClick={() => navigate('/login')}
             className="rail-btn"
             title="Login / Register"
+            aria-label="Login or Register"
           >
-            <LogIn className="w-4 h-4" />
+            <LogIn className="w-4 h-4" aria-hidden="true" />
           </button>
         )}
 
@@ -125,6 +130,7 @@ export default function SidebarRail({ onOpenModal }: SidebarRailProps) {
           onClick={() => navigate(user ? '/onboarding' : '/login')}
           className="w-8 h-8 rounded-full bg-emerald-200 text-emerald-950 font-bold text-xs flex items-center justify-center shadow cursor-pointer"
           title={user ? `${user.full_name} (${user.role})` : 'Sign in'}
+          aria-label={user ? `Profile for ${user.full_name}` : 'Sign in'}
         >
           {initials}
         </button>

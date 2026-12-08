@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { api } from '../api/client';
+import AuthRequiredCard from '../components/AuthRequiredCard';
+import FeedbackBanner from '../components/FeedbackBanner';
 import StatusBadge from '../components/StatusBadge';
 import { useAuth } from '../context/AuthContext';
 import type { Dispute, Organization, Transaction, User } from '../types';
 
 export default function AdminPage() {
   const { user } = useAuth();
-  const navigate = useNavigate();
 
   const [users, setUsers] = useState<User[]>([]);
   const [orgs, setOrgs] = useState<Organization[]>([]);
@@ -36,22 +36,11 @@ export default function AdminPage() {
 
   if (!user || user.role !== 'admin') {
     return (
-      <main className="px-6 md:px-8 pb-10">
-        <div className="surface-card p-6 text-xs space-y-3">
-          <h2 className="text-base font-semibold">Admin / Authorized Verifier Access Required</h2>
-          <p style={{ color: 'var(--text-secondary)' }}>
-            Sign in with the Admin / QA Verifier account to verify reuse evidence, resolve quantity disputes, and inspect organizations.
-          </p>
-          <button
-            type="button"
-            onClick={() => navigate('/login')}
-            className="px-4 py-2 rounded-xl text-white font-semibold cursor-pointer"
-            style={{ background: 'var(--accent-green)' }}
-          >
-            Sign In as Admin
-          </button>
-        </div>
-      </main>
+      <AuthRequiredCard
+        title="Admin / Authorized Verifier Access Required"
+        message="Sign in with the Admin / QA Verifier account to verify reuse evidence, resolve quantity disputes, and inspect organizations."
+        ctaLabel="Sign In as Admin"
+      />
     );
   }
 
@@ -77,7 +66,7 @@ export default function AdminPage() {
 
   return (
     <main className="px-6 md:px-8 pb-10 space-y-5">
-      {error && <div className="surface-card p-3 text-xs text-red-400">{error}</div>}
+      <FeedbackBanner error={error} />
 
       <div className="grid lg:grid-cols-2 gap-4">
         <div className="surface-card p-5 space-y-3 text-xs">
@@ -113,7 +102,7 @@ export default function AdminPage() {
                   <button
                     type="button"
                     onClick={() => void handleVerifyReuse(tx.id, false)}
-                    className="px-3 py-1.5 rounded-lg bg-red-500/20 text-red-400 font-medium cursor-pointer"
+                    className="px-3 py-1.5 rounded-lg bg-red-500/20 text-red-700 dark:text-red-400 font-medium cursor-pointer"
                   >
                     Return Evidence
                   </button>
@@ -173,7 +162,7 @@ export default function AdminPage() {
                   {o.industry_sector} · {o.cluster_location}, {o.region}
                 </div>
               </div>
-              <span className="capitalize font-medium text-emerald-400">{o.role_type}</span>
+              <span className="capitalize font-medium text-emerald-700 dark:text-emerald-400">{o.role_type}</span>
             </div>
           ))}
         </div>
@@ -186,7 +175,7 @@ export default function AdminPage() {
                 <div className="font-semibold">{u.full_name}</div>
                 <div style={{ color: 'var(--text-secondary)' }}>{u.email}</div>
               </div>
-              <span className="capitalize font-medium text-emerald-400">{u.role}</span>
+              <span className="capitalize font-medium text-emerald-700 dark:text-emerald-400">{u.role}</span>
             </div>
           ))}
         </div>

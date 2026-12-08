@@ -1,6 +1,7 @@
 import { ShieldCheck } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
+import FeedbackBanner from '../components/FeedbackBanner';
 import { useAuth } from '../context/AuthContext';
 import type { UserRole } from '../types';
 
@@ -82,9 +83,11 @@ export default function AuthPage() {
           <h2 className="text-base font-semibold">
             {mode === 'login' ? 'Sign In to ECO LOOP CHAIN' : 'Register New Industrial Account'}
           </h2>
-          <div className="flex gap-1.5 text-xs">
+          <div className="flex gap-1.5 text-xs" role="tablist" aria-label="Authentication mode">
             <button
               type="button"
+              role="tab"
+              aria-selected={mode === 'login'}
               onClick={() => setMode('login')}
               className={`px-3 py-1 rounded-lg cursor-pointer ${mode === 'login' ? 'text-white font-semibold' : 'subtle-box'}`}
               style={mode === 'login' ? { background: 'var(--accent-green)' } : undefined}
@@ -93,6 +96,8 @@ export default function AuthPage() {
             </button>
             <button
               type="button"
+              role="tab"
+              aria-selected={mode === 'register'}
               onClick={() => setMode('register')}
               className={`px-3 py-1 rounded-lg cursor-pointer ${mode === 'register' ? 'text-white font-semibold' : 'subtle-box'}`}
               style={mode === 'register' ? { background: 'var(--accent-green)' } : undefined}
@@ -102,68 +107,70 @@ export default function AuthPage() {
           </div>
         </div>
 
-        {error && (
-          <div className="text-xs px-3 py-2 rounded-lg bg-red-500/15 text-red-400 border border-red-500/30">
-            {error}
-          </div>
-        )}
+        <FeedbackBanner error={error} />
 
         <form onSubmit={handleSubmit} className="space-y-3 text-xs">
           {mode === 'register' && (
             <>
               <div>
-                <label className="block mb-1" style={{ color: 'var(--text-secondary)' }}>
+                <label htmlFor="auth-fullname" className="block mb-1" style={{ color: 'var(--text-secondary)' }}>
                   Full Name
                 </label>
                 <input
+                  id="auth-fullname"
                   required
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
                   placeholder="e.g., Vikram Joshi"
-                  className="w-full subtle-box px-3 py-2 focus:outline-none"
+                  className="w-full subtle-box px-3 py-2"
                 />
               </div>
               <div>
-                <label className="block mb-1" style={{ color: 'var(--text-secondary)' }}>
+                <label htmlFor="auth-role" className="block mb-1" style={{ color: 'var(--text-secondary)' }}>
                   Ecosystem Role
                 </label>
                 <select
+                  id="auth-role"
                   value={role}
                   onChange={(e) => setRole(e.target.value as UserRole)}
-                  className="w-full subtle-box px-3 py-2 focus:outline-none"
+                  className="w-full subtle-box px-3 py-2"
                 >
                   <option value="generator">Generator (Waste-Releasing Industry)</option>
                   <option value="buyer">Manufacturer / Buyer</option>
                   <option value="collector">Collector / Recovery Partner</option>
-                  <option value="admin">Admin / Verifier</option>
                 </select>
               </div>
             </>
           )}
 
           <div>
-            <label className="block mb-1" style={{ color: 'var(--text-secondary)' }}>
+            <label htmlFor="auth-email" className="block mb-1" style={{ color: 'var(--text-secondary)' }}>
               Work Email
             </label>
             <input
+              id="auth-email"
               type="email"
               required
+              autoComplete="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full subtle-box px-3 py-2 focus:outline-none"
+              className="w-full subtle-box px-3 py-2"
             />
           </div>
 
           <div>
-            <label className="block mb-1" style={{ color: 'var(--text-secondary)' }}>
-              Password
+            <label htmlFor="auth-password" className="block mb-1" style={{ color: 'var(--text-secondary)' }}>
+              Password {mode === 'register' ? '(min 8 characters)' : ''}
             </label>
             <input
+              id="auth-password"
               type="password"
               required
+              minLength={mode === 'register' ? 8 : 1}
+              autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full subtle-box px-3 py-2 focus:outline-none"
+              className="w-full subtle-box px-3 py-2"
             />
           </div>
 
@@ -180,11 +187,11 @@ export default function AuthPage() {
 
       <div className="lg:col-span-6 surface-card p-6 animate-enter delay-2 space-y-4">
         <div className="flex items-center gap-2">
-          <ShieldCheck className="w-4 h-4 text-emerald-500" />
+          <ShieldCheck className="w-4 h-4 text-emerald-500" aria-hidden="true" />
           <h2 className="text-base font-semibold">Judge & Multi-Role Demo Sign-In</h2>
         </div>
         <p className="text-xs" style={{ color: 'var(--text-secondary)' }}>
-          Clearly labelled demonstration accounts backed by real role-enforced JWT authentication and SQLite records (password: <code>EcoLoopDemo@2026</code>).
+          Clearly labelled demonstration accounts backed by role-enforced JWT authentication (password: <code>EcoLoopDemo@2026</code>). Admin accounts are pre-provisioned and cannot be self-registered.
         </p>
 
         <div className="space-y-2.5">
@@ -204,7 +211,7 @@ export default function AuthPage() {
               </div>
               <span
                 className="px-2.5 py-1 rounded-lg text-[11px] font-semibold shrink-0"
-                style={{ background: 'var(--accent-mint)', color: '#16a34a' }}
+                style={{ background: 'var(--accent-mint)', color: 'var(--text-emerald)' }}
               >
                 Sign In →
               </span>

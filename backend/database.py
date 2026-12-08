@@ -1,7 +1,8 @@
 import json
 import sqlite3
+from contextlib import contextmanager
 from datetime import datetime, timezone
-from typing import Any, Dict, Iterable, List, Optional, Sequence
+from typing import Any, Dict, Iterable, Iterator, List, Optional, Sequence
 
 from backend.auth import hash_password
 from backend.config import DATABASE_URL, DB_PATH
@@ -87,6 +88,22 @@ def get_conn() -> DBConnection:
     raw.row_factory = sqlite3.Row
     raw.execute("PRAGMA foreign_keys = ON")
     return DBConnection(raw, False)
+
+
+@contextmanager
+def db_session() -> Iterator[DBConnection]:
+    """Context-managed DB connection that guarantees cleanup and rollback on error."""
+    conn = get_conn()
+    try:
+        yield conn
+    except Exception:
+        try:
+            conn._conn.rollback()
+        except Exception:
+            pass
+        raise
+    finally:
+        conn.close()
 
 
 def row_to_lot(row: Dict[str, Any]) -> Dict[str, Any]:

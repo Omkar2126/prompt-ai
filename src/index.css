@@ -10,6 +10,8 @@
   --text-secondary: #4a5d53;
   --accent-green: #12613d;
   --accent-mint: rgba(22, 163, 74, 0.14);
+  --text-emerald: #15803d;
+  --text-amber: #b45309;
   --chart-line: #15803d;
   --bg-photo-overlay: linear-gradient(180deg, rgba(243, 247, 245, 0.84) 0%, rgba(243, 247, 245, 0.93) 100%);
 }
@@ -23,6 +25,8 @@ html.dark {
   --text-secondary: #98a89f;
   --accent-green: #156641;
   --accent-mint: rgba(45, 212, 133, 0.16);
+  --text-emerald: #34d399;
+  --text-amber: #fbbf24;
   --chart-line: #2dd485;
   --bg-photo-overlay: linear-gradient(180deg, rgba(12, 14, 13, 0.84) 0%, rgba(12, 14, 13, 0.94) 100%);
 }
@@ -32,6 +36,28 @@ html.dark {
     box-sizing: border-box;
     font-family: 'Inter', sans-serif;
   }
+
+  :focus-visible {
+    outline: 2px solid #2dd485;
+    outline-offset: 2px;
+  }
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 8px;
+  z-index: 100;
+  padding: 8px 14px;
+  border-radius: 10px;
+  background: var(--accent-green);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.skip-link:focus {
+  left: 16px;
 }
 
 body {

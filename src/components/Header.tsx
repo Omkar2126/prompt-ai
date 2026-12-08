@@ -52,8 +52,10 @@ export default function Header({ title, subtitle, isDark, onToggleTheme, onOpenM
           onClick={onToggleTheme}
           className="w-9 h-9 rounded-full subtle-box flex items-center justify-center hover:scale-105 transition cursor-pointer"
           title="Switch Light / Dark Theme"
+          aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
+          aria-pressed={!isDark}
         >
-          {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+          {isDark ? <Sun className="w-4 h-4" aria-hidden="true" /> : <Moon className="w-4 h-4" aria-hidden="true" />}
         </button>
 
         <button
@@ -62,7 +64,7 @@ export default function Header({ title, subtitle, isDark, onToggleTheme, onOpenM
           className="px-3.5 py-2 rounded-xl text-xs font-medium text-white flex items-center gap-1.5 shadow-sm transition cursor-pointer"
           style={{ backgroundColor: 'var(--accent-green)' }}
         >
-          <Upload className="w-3.5 h-3.5" />
+          <Upload className="w-3.5 h-3.5" aria-hidden="true" />
           Upload Scrap Lot
         </button>
       </div>
