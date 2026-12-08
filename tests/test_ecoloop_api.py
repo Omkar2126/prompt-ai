@@ -1,3 +1,4 @@
+import io
 import os
 import sys
 import tempfile
@@ -79,11 +80,9 @@ class EcoLoopChainTests(unittest.TestCase):
         )
 
     def _make_upload(self, filename: str, data: bytes) -> UploadFile:
-        spooled = tempfile.SpooledTemporaryFile(max_size=1024 * 1024)
-        spooled.write(data)
-        spooled.seek(0)
-        self.addCleanup(spooled.close)
-        return UploadFile(filename=filename, file=spooled)
+        buf = io.BytesIO(data)
+        self.addCleanup(buf.close)
+        return UploadFile(filename=filename, file=buf)
 
     def test_02_upload_magic_bytes_and_extension_validation(self):
         gen_auth = auth_routes.login(LoginRequest(email="generator@ecoloop.demo", password="EcoLoopDemo@2026"))
@@ -242,11 +241,15 @@ class EcoLoopChainTests(unittest.TestCase):
             ),
             token=buy_tok,
         )
-        tx_id = matching_routes.respond_to_offer(
+        respond_res = matching_routes.respond_to_offer(
             off["offer"]["id"],
             OfferResponseRequest(action="accept", note="Accepted"),
             token=new_gen_tok,
-        )["transaction"]["id"]
+        )
+        tx = respond_res["transaction"]
+        self.assertIsNotNone(tx)
+        assert tx is not None
+        tx_id = tx["id"]
 
         transactions_routes.collector_accept_task(tx_id, token=col_tok)
         transactions_routes.collector_record_pickup(
