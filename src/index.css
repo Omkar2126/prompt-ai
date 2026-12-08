@@ -1,0 +1,210 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --bg-app: #f3f7f5;
+  --bg-surface: rgba(255, 255, 255, 0.86);
+  --bg-subtle: rgba(234, 241, 237, 0.85);
+  --border-color: rgba(22, 101, 52, 0.16);
+  --text-primary: #0f1f17;
+  --text-secondary: #4a5d53;
+  --accent-green: #12613d;
+  --accent-mint: rgba(22, 163, 74, 0.14);
+  --chart-line: #15803d;
+  --bg-photo-overlay: linear-gradient(180deg, rgba(243, 247, 245, 0.84) 0%, rgba(243, 247, 245, 0.93) 100%);
+}
+
+html.dark {
+  --bg-app: #0c0e0d;
+  --bg-surface: rgba(20, 23, 22, 0.82);
+  --bg-subtle: rgba(27, 32, 30, 0.84);
+  --border-color: rgba(148, 163, 184, 0.16);
+  --text-primary: #f2f6f4;
+  --text-secondary: #98a89f;
+  --accent-green: #156641;
+  --accent-mint: rgba(45, 212, 133, 0.16);
+  --chart-line: #2dd485;
+  --bg-photo-overlay: linear-gradient(180deg, rgba(12, 14, 13, 0.84) 0%, rgba(12, 14, 13, 0.94) 100%);
+}
+
+@layer base {
+  * {
+    box-sizing: border-box;
+    font-family: 'Inter', sans-serif;
+  }
+}
+
+body {
+  background-color: var(--bg-app);
+  color: var(--text-primary);
+  margin: 0;
+  min-height: 100vh;
+  overflow-x: hidden;
+  position: relative;
+  transition: color 0.25s ease;
+}
+
+/* Uploaded Scrap Yard Background Image + Atmospheric Overlay */
+.scrap-bg-layer {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  background-image: url('/scrap-bg.jpg');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  filter: saturate(0.75) contrast(1.04);
+  transform: scale(1.02);
+}
+
+.scrap-bg-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: var(--bg-photo-overlay);
+  backdrop-filter: blur(4px);
+  transition: background 0.35s ease;
+}
+
+/* Glassmorphic Surface Cards */
+.surface-card {
+  background-color: var(--bg-surface);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.22s ease,
+    background-color 0.25s ease;
+}
+
+.surface-card:hover {
+  border-color: rgba(45, 212, 133, 0.4);
+  transform: translateY(-2px);
+}
+
+.subtle-box {
+  background-color: var(--bg-subtle);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  transition: all 0.2s ease;
+}
+
+/* Left Fixed Emerald Rail */
+.nav-rail {
+  background: linear-gradient(180deg, rgba(19, 99, 63, 0.96) 0%, rgba(13, 74, 47, 0.98) 100%);
+  backdrop-filter: blur(12px);
+  width: 68px;
+  flex-shrink: 0;
+}
+
+.rail-btn {
+  position: relative;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255, 255, 255, 0.75);
+  transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  cursor: pointer;
+}
+
+.rail-btn:hover {
+  background: rgba(255, 255, 255, 0.15);
+  color: #ffffff;
+  transform: scale(1.06);
+}
+
+.rail-btn.active {
+  background: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
+}
+
+.rail-btn.active::before {
+  content: '';
+  position: absolute;
+  left: -13px;
+  width: 4px;
+  height: 22px;
+  border-radius: 0 4px 4px 0;
+  background: #6ee7b7;
+}
+
+/* Staggered Card Entrance */
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.985);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-enter {
+  opacity: 0;
+  animation: fadeSlideUp 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.delay-1 {
+  animation-delay: 0.04s;
+}
+
+.delay-2 {
+  animation-delay: 0.09s;
+}
+
+.delay-3 {
+  animation-delay: 0.14s;
+}
+
+.delay-4 {
+  animation-delay: 0.19s;
+}
+
+.delay-5 {
+  animation-delay: 0.24s;
+}
+
+/* Sliding Underline Tab Indicator */
+.tab-bar {
+  position: relative;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.tab-indicator {
+  position: absolute;
+  bottom: -1px;
+  height: 2px;
+  background-color: #16a34a;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), width 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Circular Radial Theme Reveal */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-new(root) {
+  z-index: 9999;
+}
+
+/* SVG Line Draw */
+.chart-path {
+  stroke-dasharray: 1000;
+  stroke-dashoffset: 1000;
+  animation: drawLine 1.1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes drawLine {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
