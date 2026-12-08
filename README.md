@@ -66,7 +66,7 @@ Implemented in `backend/matching.py` (`evaluate_match`):
 - Returns per-factor breakdown, compatibility reasons, quantity suitability, spec compatibility, and missing information.
 
 ## 10. Database Structure
-PostgreSQL (Supabase via `DATABASE_URL`) / SQLite relational schema (`backend/database.py`), auto-initialized on startup:
+PostgreSQL (Supabase via `DATABASE_URL`) / SQLite relational schema (`backend/database.py` and [supabase_schema.sql](supabase_schema.sql)), auto-initialized on startup:
 - `organizations` — onboarded industrial entities, sectors, cluster locations, regions.
 - `users` — accounts with PBKDF2 password hashes, role (`generator`, `buyer`, `collector`, `admin`), and `org_id`.
 - `scrap_lots` — structured material specs, uploaded image URLs, AI screening JSON, verifier grade/purity, status.
@@ -100,7 +100,7 @@ PostgreSQL (Supabase via `DATABASE_URL`) / SQLite relational schema (`backend/da
 - `.env` credentials, database files, uploaded assets, `node_modules`, and `dist` are excluded via `.gitignore`.
 
 ## 13. Assumptions and Limitations
-- **Local SQLite & Disk Storage:** Built on FastAPI + SQLite (`ecoloop_chain.db`) and local `/uploads` storage for zero-config local execution and portable deployment (Option B); migrating to managed PostgreSQL/S3 or Firebase is straightforward if scaled multi-region.
+- **Database & Serverless Storage:** Supports Supabase PostgreSQL (`DATABASE_URL`) + Supabase Storage for persistent cloud deployment on Vercel, with automatic local SQLite (`ecoloop_chain.db`) and disk `/uploads` fallback when running locally without cloud credentials.
 - **No Fabricated Carbon Factors:** Carbon emission savings (tCO₂e) are intentionally omitted until facility-specific life-cycle conversion factors are provided; only verified vs estimated mass balance (kg) is reported.
 - **Advisory AI:** Gemini Vision output is strictly advisory and never replaces physical/spectrometer certification.
 
@@ -114,9 +114,11 @@ PostgreSQL (Supabase via `DATABASE_URL`) / SQLite relational schema (`backend/da
 ```powershell
 pip install -r requirements.txt
 copy .env.example .env
-# Add your GEMINI_API_KEY in .env
+# Add DATABASE_URL (optional for Supabase) and GEMINI_API_KEY in .env
 python -m uvicorn main:app --host 0.0.0.0 --port 8000 --reload
 ```
+
+*(To pre-load tables & demo data in Supabase manually, run `supabase_schema.sql` in the Supabase SQL Editor.)*
 
 ### Frontend Setup
 ```powershell
