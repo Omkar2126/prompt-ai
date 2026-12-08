@@ -299,6 +299,10 @@ class EcoLoopChainTests(unittest.TestCase):
         self.assertEqual(impact["verified_reuse_kg"], 1035.0)
         events = transactions_routes.get_custody_events(lot_id=lot_id)["events"]
         self.assertGreaterEqual(len(events), 8)
+        paged_events = transactions_routes.get_custody_events(lot_id=lot_id, limit=2, offset=0)["events"]
+        self.assertEqual(len(paged_events), 2)
+        paged_lots = lots_routes.list_lots(limit=1, offset=0, token=buy_tok)["lots"]
+        self.assertEqual(len(paged_lots), 1)
 
     def test_05_rate_limiter_enforces_429(self):
         reset_rate_limits()

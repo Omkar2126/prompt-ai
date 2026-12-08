@@ -397,18 +397,30 @@ def resolve_dispute(
 
 
 @router.get("/events")
-def get_custody_events(lot_id: Optional[str] = None, transaction_id: Optional[str] = None):
+def get_custody_events(
+    lot_id: Optional[str] = None,
+    transaction_id: Optional[str] = None,
+    limit: int = 100,
+    offset: int = 0,
+):
+    safe_limit = max(1, min(limit, 200))
+    safe_offset = max(0, offset)
     with db_session() as conn:
         if lot_id:
             rows = conn.execute(
-                "SELECT * FROM custody_events WHERE lot_id = ? ORDER BY id DESC", (lot_id,)
+                "SELECT * FROM custody_events WHERE lot_id = ? ORDER BY id DESC LIMIT ? OFFSET ?",
+                (lot_id, safe_limit, safe_offset),
             ).fetchall()
         elif transaction_id:
             rows = conn.execute(
-                "SELECT * FROM custody_events WHERE transaction_id = ? ORDER BY id DESC", (transaction_id,)
+                "SELECT * FROM custody_events WHERE transaction_id = ? ORDER BY id DESC LIMIT ? OFFSET ?",
+                (transaction_id, safe_limit, safe_offset),
             ).fetchall()
         else:
-            rows = conn.execute("SELECT * FROM custody_events ORDER BY id DESC LIMIT 200").fetchall()
+            rows = conn.execute(
+                "SELECT * FROM custody_events ORDER BY id DESC LIMIT ? OFFSET ?",
+                (safe_limit, safe_offset),
+            ).fetchall()
     return {"events": [dict(r) for r in rows]}
 
 

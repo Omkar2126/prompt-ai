@@ -46,6 +46,8 @@ def list_lots(
     min_qty: Optional[float] = None,
     q: Optional[str] = None,
     marketplace_only: bool = False,
+    limit: int = 50,
+    offset: int = 0,
     token: Optional[dict] = Depends(get_optional_token_payload),
 ):
     clauses: List[str] = []
@@ -76,9 +78,14 @@ def list_lots(
         like = f"%{q.strip()}%"
         params.extend([like, like, like])
 
+    safe_limit = max(1, min(limit, 200))
+    safe_offset = max(0, offset)
     where_sql = f"WHERE {' AND '.join(clauses)}" if clauses else ""
     with db_session() as conn:
-        rows = conn.execute(f"SELECT * FROM scrap_lots {where_sql} ORDER BY created_at DESC", params).fetchall()
+        rows = conn.execute(
+            f"SELECT * FROM scrap_lots {where_sql} ORDER BY created_at DESC LIMIT ? OFFSET ?",
+            (*params, safe_limit, safe_offset),
+        ).fetchall()
     return {"lots": [row_to_lot(r) for r in rows]}
 
 
