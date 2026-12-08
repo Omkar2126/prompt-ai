@@ -1,0 +1,298 @@
+-- ============================================================
+-- ECO LOOP CHAIN — Supabase PostgreSQL Schema & Demo Dataset
+-- Paste and run in Supabase Dashboard -> SQL Editor
+-- ============================================================
+
+CREATE TABLE IF NOT EXISTS organizations (
+    id TEXT PRIMARY KEY,
+    name TEXT NOT NULL,
+    role_type TEXT NOT NULL,
+    industry_sector TEXT NOT NULL,
+    cluster_location TEXT NOT NULL,
+    region TEXT NOT NULL,
+    registration_no TEXT NOT NULL,
+    verified_org INTEGER NOT NULL DEFAULT 1,
+    created_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS users (
+    id TEXT PRIMARY KEY,
+    email TEXT UNIQUE NOT NULL,
+    password_hash TEXT NOT NULL,
+    full_name TEXT NOT NULL,
+    role TEXT NOT NULL,
+    org_id TEXT REFERENCES organizations(id),
+    created_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS scrap_lots (
+    id TEXT PRIMARY KEY,
+    generator_user_id TEXT NOT NULL,
+    org_id TEXT,
+    generator_company TEXT NOT NULL,
+    title TEXT NOT NULL,
+    category TEXT NOT NULL,
+    subtype TEXT NOT NULL DEFAULT '',
+    source_process TEXT NOT NULL DEFAULT '',
+    quantity_kg REAL NOT NULL,
+    unit TEXT NOT NULL DEFAULT 'kg',
+    condition_notes TEXT NOT NULL,
+    description TEXT NOT NULL DEFAULT '',
+    approx_location TEXT NOT NULL,
+    region TEXT NOT NULL DEFAULT 'Pune',
+    availability_status TEXT NOT NULL DEFAULT 'Immediate',
+    handling_requirements TEXT NOT NULL DEFAULT 'Standard forklift & dry pallet',
+    images_json TEXT NOT NULL DEFAULT '[]',
+    status TEXT NOT NULL DEFAULT 'pending_verification',
+    ai_screening_json TEXT,
+    ai_status TEXT NOT NULL DEFAULT 'pending',
+    tester_name TEXT,
+    verified_grade TEXT,
+    purity_percent REAL,
+    tester_notes TEXT,
+    verified_at TEXT,
+    buyer_company TEXT,
+    claimed_at TEXT,
+    estimated_value_inr REAL NOT NULL DEFAULT 0,
+    restricted_flag INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS buyer_requirements (
+    id TEXT PRIMARY KEY,
+    buyer_user_id TEXT NOT NULL,
+    buyer_org_name TEXT NOT NULL,
+    material_category TEXT NOT NULL,
+    subtype TEXT NOT NULL DEFAULT '',
+    required_specs TEXT NOT NULL DEFAULT '',
+    min_quantity_kg REAL NOT NULL DEFAULT 50,
+    max_quantity_kg REAL NOT NULL DEFAULT 1000,
+    preferred_region TEXT NOT NULL DEFAULT 'Pune',
+    max_distance_band TEXT NOT NULL DEFAULT 'regional',
+    required_availability TEXT NOT NULL DEFAULT 'Immediate',
+    exclude_hazards INTEGER NOT NULL DEFAULT 1,
+    created_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS offers (
+    id TEXT PRIMARY KEY,
+    lot_id TEXT NOT NULL REFERENCES scrap_lots(id),
+    buyer_user_id TEXT NOT NULL,
+    buyer_company TEXT NOT NULL,
+    requested_quantity_kg REAL NOT NULL,
+    proposed_price_basis TEXT NOT NULL,
+    terms TEXT NOT NULL,
+    acceptance_criteria TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'pending',
+    generator_response_note TEXT,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS transactions (
+    id TEXT PRIMARY KEY,
+    lot_id TEXT NOT NULL REFERENCES scrap_lots(id),
+    offer_id TEXT NOT NULL REFERENCES offers(id),
+    generator_user_id TEXT NOT NULL,
+    buyer_user_id TEXT NOT NULL,
+    collector_user_id TEXT,
+    generator_company TEXT NOT NULL,
+    buyer_company TEXT NOT NULL,
+    collector_company TEXT,
+    agreed_quantity_kg REAL NOT NULL,
+    actual_collected_kg REAL,
+    received_quantity_kg REAL,
+    accepted_quantity_kg REAL,
+    status TEXT NOT NULL DEFAULT 'offer_accepted',
+    pickup_evidence_json TEXT NOT NULL DEFAULT '[]',
+    reuse_evidence_json TEXT NOT NULL DEFAULT '[]',
+    pickup_notes TEXT,
+    discrepancy_note TEXT,
+    reuse_summary TEXT,
+    reuse_reviewer_notes TEXT,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS disputes (
+    id TEXT PRIMARY KEY,
+    transaction_id TEXT NOT NULL REFERENCES transactions(id),
+    lot_id TEXT NOT NULL,
+    raised_by_user_id TEXT NOT NULL,
+    raised_by_role TEXT NOT NULL,
+    expected_kg REAL NOT NULL,
+    actual_kg REAL NOT NULL,
+    reason TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'open',
+    resolution_notes TEXT,
+    created_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS detail_requests (
+    id TEXT PRIMARY KEY,
+    lot_id TEXT NOT NULL REFERENCES scrap_lots(id),
+    buyer_user_id TEXT NOT NULL,
+    buyer_company TEXT NOT NULL,
+    message TEXT NOT NULL,
+    response TEXT,
+    status TEXT NOT NULL DEFAULT 'open',
+    created_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS custody_events (
+    id SERIAL PRIMARY KEY,
+    lot_id TEXT NOT NULL,
+    transaction_id TEXT,
+    event_type TEXT NOT NULL,
+    actor_id TEXT NOT NULL,
+    actor_role TEXT NOT NULL,
+    actor_name TEXT NOT NULL,
+    quantity_kg REAL,
+    evidence_ref TEXT,
+    summary TEXT NOT NULL,
+    created_at TEXT NOT NULL
+);
+
+-- ============================================================
+-- SEED DEMO DATA (Password for all 4 demo accounts: EcoLoopDemo@2026)
+-- ============================================================
+
+INSERT INTO organizations (
+    id, name, role_type, industry_sector, cluster_location, region, registration_no, verified_org, created_at
+) VALUES
+    ('ORG-GEN-1', 'Precision Fab Works Pvt Ltd', 'generator', 'CNC Machining & Fabrication', 'Chakan MIDC Phase II', 'Pune', 'DEMO-CIN-GEN-01', 1, '2026-12-08T06:00:00+00:00'),
+    ('ORG-BUY-1', 'Deccan Foundry & Smelters', 'buyer', 'Secondary Metal Smelting', 'Bhosari Industrial Estate', 'Pune', 'DEMO-CIN-BUY-01', 1, '2026-12-08T06:00:00+00:00'),
+    ('ORG-COL-1', 'GreenHaul Industrial Logistics', 'collector', 'Industrial Scrap Recovery', 'Pimpri-Chinchwad Belt', 'Pune', 'DEMO-CIN-COL-01', 1, '2026-12-08T06:00:00+00:00'),
+    ('ORG-ADM-1', 'EcoLoop QA & Verification Lab', 'admin', 'Material Testing & Compliance', 'Pune Central Cluster', 'Pune', 'DEMO-CIN-ADM-01', 1, '2026-12-08T06:00:00+00:00')
+ON CONFLICT (id) DO NOTHING;
+
+INSERT INTO users (id, email, password_hash, full_name, role, org_id, created_at) VALUES
+    ('USR-GEN-1', 'generator@ecoloop.demo', '8b0c1d0c0b5a6161baac652e58333b25$a6f9c1b21092ec5bb9b6359d840679aa42943c5ea9576e744768964a05e253a9', 'Aarav Kulkarni (Demo Generator)', 'generator', 'ORG-GEN-1', '2026-12-08T06:00:00+00:00'),
+    ('USR-BUY-1', 'buyer@ecoloop.demo', '8b0c1d0c0b5a6161baac652e58333b25$a6f9c1b21092ec5bb9b6359d840679aa42943c5ea9576e744768964a05e253a9', 'Meera Deshmukh (Demo Buyer)', 'buyer', 'ORG-BUY-1', '2026-12-08T06:00:00+00:00'),
+    ('USR-COL-1', 'collector@ecoloop.demo', '8b0c1d0c0b5a6161baac652e58333b25$a6f9c1b21092ec5bb9b6359d840679aa42943c5ea9576e744768964a05e253a9', 'Rohan Patil (Demo Collector)', 'collector', 'ORG-COL-1', '2026-12-08T06:00:00+00:00'),
+    ('USR-ADM-1', 'admin@ecoloop.demo', '8b0c1d0c0b5a6161baac652e58333b25$a6f9c1b21092ec5bb9b6359d840679aa42943c5ea9576e744768964a05e253a9', 'Dr. Kavita Nair (Demo Verifier)', 'admin', 'ORG-ADM-1', '2026-12-08T06:00:00+00:00')
+ON CONFLICT (id) DO NOTHING;
+
+INSERT INTO scrap_lots (
+    id, generator_user_id, org_id, generator_company, title, category, subtype,
+    source_process, quantity_kg, unit, condition_notes, description, approx_location,
+    region, availability_status, handling_requirements, images_json, status,
+    ai_screening_json, ai_status, tester_name, verified_grade, purity_percent,
+    tester_notes, verified_at, buyer_company, claimed_at, estimated_value_inr,
+    restricted_flag, created_at, updated_at
+) VALUES
+(
+    'LOT-101', 'USR-GEN-1', 'ORG-GEN-1', 'Precision Fab Works Pvt Ltd',
+    'Clean Aluminium 6061 CNC Offcuts', 'Metal', 'Aluminium 6061',
+    '5-axis CNC milling & turning', 320.0, 'kg',
+    'Dry machine offcuts, segregated in steel bins',
+    'Clean Al-6061 billet ends and milling offcuts free of ferrous tramp.',
+    'Chakan MIDC Phase II', 'Pune', 'Immediate',
+    'Forklift + covered pallet box; keep dry', '[]', 'verified',
+    '{"suggested_categories":["Non-Ferrous Metal / Aluminium Alloy","CNC Machining Offcuts"],"visible_characteristics":["Clean silver-grey machined aluminium chips and bar ends","Segregated inside dry steel stillages"],"missing_specifications":["Spectrometer confirmation of 6061 vs 6063 temper"],"uncertainty_notes":"Advisory screening only; spectrometer assay confirmed by human QA verifier.","hazard_or_residue_flags":[],"advisory_summary":"High-purity Al-6061 machining offcut stream with negligible coolant residue.","is_advisory_only":true,"source":"manual-fallback","model":"seed-advisory","screened_at":"2026-12-08T06:00:00+00:00"}',
+    'completed', 'EcoLoop QA & Verification Lab', 'Grade A / Al-6061', 98.5,
+    'Spectrometer & moisture check passed. Ready for secondary smelting.',
+    '2026-12-08T06:00:00+00:00', NULL, NULL, 60800.0, 0,
+    '2026-12-08T06:00:00+00:00', '2026-12-08T06:00:00+00:00'
+),
+(
+    'LOT-102', 'USR-GEN-1', 'ORG-GEN-1', 'Precision Fab Works Pvt Ltd',
+    'Copper Pipe & Bare Wire Scrap Batch #CP-04', 'Metal', 'Copper Pipe & Wire',
+    'HVAC manifold & switchgear assembly', 310.0, 'kg',
+    'Sorted copper tubing and stripped cable coils',
+    'Mixed yard batch with copper pipe lengths and bare stranded wire.',
+    'Chakan MIDC Phase II', 'Pune', 'Immediate',
+    'Gloves & strapped wooden crate; drain any line oil', '[]', 'pending_verification',
+    '{"suggested_categories":["Non-Ferrous Metal / Copper","Pipe & Bare Wire"],"visible_characteristics":["Bundled bright copper piping and bare stranded conductor coils","Minor surface oxidation on older pipe ends"],"missing_specifications":["Confirm absence of brazed brass fittings","Moisture weight tolerance after yard storage"],"uncertainty_notes":"Advisory screening only; human tester inspection required before marketplace release.","hazard_or_residue_flags":["Check for residual refrigeration oil inside closed copper tubing."],"advisory_summary":"Mixed copper pipe & bare wire batch; queued for human verifier inspection.","is_advisory_only":true,"source":"manual-fallback","model":"seed-advisory","screened_at":"2026-12-08T06:00:00+00:00"}',
+    'completed', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 198400.0, 0,
+    '2026-12-08T06:00:00+00:00', '2026-12-08T06:00:00+00:00'
+),
+(
+    'LOT-103', 'USR-GEN-1', 'ORG-GEN-1', 'Precision Fab Works Pvt Ltd',
+    'CRC Steel Sheet Punchings', 'Metal', 'CRC Steel',
+    'Sheet metal stamping press line', 800.0, 'kg',
+    'Bundled cold-rolled steel pressings, indoor stored',
+    '1.2 mm cold-rolled steel skeleton punchings free of oil and rust.',
+    'Talegaon Industrial Belt', 'Pune', 'Immediate',
+    'Overhead crane or 2-ton forklift', '[]', 'claimed',
+    '{"suggested_categories":["Ferrous Metal / CRC Steel","Stamping Punchings"],"visible_characteristics":["Uniform cold-rolled sheet punchings","Palletized indoor storage"],"missing_specifications":["Carbon content %"],"uncertainty_notes":"Advisory screening only; verified by QA verifier.","hazard_or_residue_flags":[],"advisory_summary":"Clean IS-513 CR1 steel punchings suitable for induction furnace charging.","is_advisory_only":true,"source":"manual-fallback","model":"seed-advisory","screened_at":"2026-12-08T06:00:00+00:00"}',
+    'completed', 'EcoLoop QA & Verification Lab', 'IS-513 CR1 Clean', 99.1,
+    'Verified 1.2 mm gauge, rust-free.',
+    '2026-12-08T06:00:00+00:00', 'Deccan Foundry & Smelters', '2026-12-08T06:00:00+00:00',
+    36800.0, 0, '2026-12-08T06:00:00+00:00', '2026-12-08T06:00:00+00:00'
+),
+(
+    'LOT-104', 'USR-GEN-1', 'ORG-GEN-1', 'Precision Fab Works Pvt Ltd',
+    'HDPE Industrial Regrind & Extrusion Trim', 'Plastic', 'HDPE Natural',
+    'Blow-molding & extrusion trim', 450.0, 'kg',
+    'Clean dry natural HDPE trim in jumbo FIBC bags',
+    'Unpigmented virgin-grade industrial HDPE trimmings ready for pelletizing.',
+    'Pimpri-Chinchwad MIDC', 'Pune', 'Within 48 hours',
+    'Dry covered vehicle; keep away from moisture', '[]', 'verified',
+    NULL, 'pending', 'EcoLoop QA & Verification Lab', 'HDPE-NAT-97', 97.2,
+    'Confirmed single-polymer natural HDPE with <0.5% moisture.',
+    '2026-12-08T06:00:00+00:00', NULL, NULL, 45000.0, 0,
+    '2026-12-08T06:00:00+00:00', '2026-12-08T06:00:00+00:00'
+)
+ON CONFLICT (id) DO NOTHING;
+
+INSERT INTO buyer_requirements (
+    id, buyer_user_id, buyer_org_name, material_category, subtype, required_specs,
+    min_quantity_kg, max_quantity_kg, preferred_region, max_distance_band,
+    required_availability, exclude_hazards, created_at
+) VALUES (
+    'REQ-101', 'USR-BUY-1', 'Deccan Foundry & Smelters', 'Metal', 'Aluminium 6061',
+    'Grade A Al-6061 CNC dry offcuts minimum 95% purity',
+    100.0, 600.0, 'Pune', 'regional', 'Immediate', 1, '2026-12-08T06:00:00+00:00'
+)
+ON CONFLICT (id) DO NOTHING;
+
+INSERT INTO offers (
+    id, lot_id, buyer_user_id, buyer_company, requested_quantity_kg,
+    proposed_price_basis, terms, acceptance_criteria, status,
+    generator_response_note, created_at, updated_at
+) VALUES (
+    'OFF-101', 'LOT-103', 'USR-BUY-1', 'Deccan Foundry & Smelters', 800.0,
+    'INR 46/kg ex-works Chakan/Talegaon',
+    'Pickup within 24 hours; electronic weighbridge slip required',
+    'Moisture <1%, zero oil contamination, IS-513 CR1 grade',
+    'accepted', 'Accepted for immediate dispatch with GreenHaul pickup.',
+    '2026-12-08T06:00:00+00:00', '2026-12-08T06:00:00+00:00'
+)
+ON CONFLICT (id) DO NOTHING;
+
+INSERT INTO transactions (
+    id, lot_id, offer_id, generator_user_id, buyer_user_id, collector_user_id,
+    generator_company, buyer_company, collector_company, agreed_quantity_kg,
+    actual_collected_kg, received_quantity_kg, accepted_quantity_kg, status,
+    pickup_evidence_json, reuse_evidence_json, pickup_notes, discrepancy_note,
+    reuse_summary, reuse_reviewer_notes, created_at, updated_at
+) VALUES (
+    'TX-101', 'LOT-103', 'OFF-101', 'USR-GEN-1', 'USR-BUY-1', 'USR-COL-1',
+    'Precision Fab Works Pvt Ltd', 'Deccan Foundry & Smelters', 'GreenHaul Industrial Logistics',
+    800.0, 800.0, 800.0, 800.0, 'reuse_verified', '[]', '[]',
+    'Weighbridge slip #WB-8841 verified at gate', NULL,
+    'Melted in induction furnace Batch #DF-412 for automotive bracket casting',
+    'Verified reuse evidence & melt log by Dr. Kavita Nair',
+    '2026-12-08T06:00:00+00:00', '2026-12-08T06:00:00+00:00'
+)
+ON CONFLICT (id) DO NOTHING;
+
+INSERT INTO custody_events (
+    lot_id, transaction_id, event_type, actor_id, actor_role, actor_name,
+    quantity_kg, evidence_ref, summary, created_at
+)
+SELECT v.lot_id, v.transaction_id, v.event_type, v.actor_id, v.actor_role, v.actor_name, v.quantity_kg, v.evidence_ref, v.summary, v.created_at
+FROM (
+    VALUES
+        ('LOT-101', NULL, 'LISTING_CREATED', 'USR-GEN-1', 'generator', 'Precision Fab Works Pvt Ltd', 320.0, NULL, 'Published 320 kg Clean Aluminium 6061 CNC Offcuts', '2026-12-08T06:00:00+00:00'),
+        ('LOT-101', NULL, 'AI_ADVISORY_TRIAGE', 'system', 'system', 'Gemini Advisory Screening', 320.0, NULL, 'Flagged Al-6061 candidate; queued for human verifier', '2026-12-08T06:00:01+00:00'),
+        ('LOT-101', NULL, 'VERIFICATION_APPROVED', 'USR-ADM-1', 'admin', 'Dr. Kavita Nair (Demo Verifier)', 320.0, 'QA-CERT-101', 'Verified Grade A / Al-6061 (98.5% purity) and released to marketplace', '2026-12-08T06:00:02+00:00'),
+        ('LOT-102', NULL, 'LISTING_CREATED', 'USR-GEN-1', 'generator', 'Precision Fab Works Pvt Ltd', 310.0, NULL, 'Uploaded 310 kg Copper Pipe & Bare Wire batch', '2026-12-08T06:00:03+00:00'),
+        ('LOT-103', 'TX-101', 'OFFER_ACCEPTED', 'USR-GEN-1', 'generator', 'Precision Fab Works Pvt Ltd', 800.0, 'OFF-101', 'Accepted offer from Deccan Foundry & Smelters for 800 kg CRC Steel', '2026-12-08T06:00:04+00:00'),
+        ('LOT-103', 'TX-101', 'PICKUP_RECORDED', 'USR-COL-1', 'collector', 'GreenHaul Industrial Logistics', 800.0, 'WB-8841', 'Collected 800 kg CRC Steel Punchings and confirmed handover', '2026-12-08T06:00:05+00:00'),
+        ('LOT-103', 'TX-101', 'RECEIPT_CONFIRMED', 'USR-BUY-1', 'buyer', 'Deccan Foundry & Smelters', 800.0, 'GRN-412', 'Confirmed 800 kg received & accepted', '2026-12-08T06:00:06+00:00'),
+        ('LOT-103', 'TX-101', 'REUSE_VERIFIED', 'USR-ADM-1', 'admin', 'Dr. Kavita Nair (Demo Verifier)', 800.0, 'DF-412', 'Verified induction furnace reuse evidence for 800 kg CRC Steel', '2026-12-08T06:00:07+00:00')
+) AS v(lot_id, transaction_id, event_type, actor_id, actor_role, actor_name, quantity_kg, evidence_ref, summary, created_at)
+WHERE NOT EXISTS (SELECT 1 FROM custody_events);
