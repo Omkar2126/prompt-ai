@@ -110,10 +110,11 @@ export default function OffersPage() {
                 (offer.status === 'pending' || offer.status === 'changes_requested') && (
                   <div className="space-y-2">
                     <input
+                      aria-label={`Response note for offer ${offer.id}`}
                       value={noteMap[offer.id] || ''}
                       onChange={(e) => setNoteMap((p) => ({ ...p, [offer.id]: e.target.value }))}
                       placeholder="Optional response note..."
-                      className="w-full subtle-box px-3 py-1.5 focus:outline-none"
+                      className="w-full subtle-box px-3 py-1.5"
                     />
                     <div className="flex flex-wrap gap-2">
                       <button

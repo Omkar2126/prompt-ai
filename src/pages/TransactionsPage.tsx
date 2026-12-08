@@ -177,26 +177,29 @@ export default function TransactionsPage() {
                     <div className="font-semibold">Confirm Buyer Receipt (Discrepancies Auto-Raise Dispute)</div>
                     <div className="grid sm:grid-cols-3 gap-2">
                       <input
+                        aria-label={`Received quantity in kg for ${tx.id}`}
                         type="number"
                         step="any"
                         value={receivedMap[tx.id] ?? String(tx.actual_collected_kg ?? tx.agreed_quantity_kg)}
                         onChange={(e) => setReceivedMap((p) => ({ ...p, [tx.id]: e.target.value }))}
                         placeholder="Received kg"
-                        className="subtle-box px-3 py-1.5 focus:outline-none"
+                        className="subtle-box px-3 py-1.5"
                       />
                       <input
+                        aria-label={`Accepted quantity in kg for ${tx.id}`}
                         type="number"
                         step="any"
                         value={acceptedMap[tx.id] ?? String(tx.actual_collected_kg ?? tx.agreed_quantity_kg)}
                         onChange={(e) => setAcceptedMap((p) => ({ ...p, [tx.id]: e.target.value }))}
                         placeholder="Accepted kg"
-                        className="subtle-box px-3 py-1.5 focus:outline-none"
+                        className="subtle-box px-3 py-1.5"
                       />
                       <input
+                        aria-label={`Discrepancy note for ${tx.id}`}
                         value={discrepancyMap[tx.id] ?? ''}
                         onChange={(e) => setDiscrepancyMap((p) => ({ ...p, [tx.id]: e.target.value }))}
                         placeholder="Discrepancy note (if any)"
-                        className="subtle-box px-3 py-1.5 focus:outline-none"
+                        className="subtle-box px-3 py-1.5"
                       />
                     </div>
                     <button
@@ -214,10 +217,11 @@ export default function TransactionsPage() {
                 <div className="subtle-box p-4 space-y-2.5">
                   <div className="font-semibold">Submit Reuse Evidence</div>
                   <input
+                    aria-label={`Reuse summary for ${tx.id}`}
                     value={reuseSummaryMap[tx.id] ?? ''}
                     onChange={(e) => setReuseSummaryMap((p) => ({ ...p, [tx.id]: e.target.value }))}
                     placeholder="e.g., Charged into induction furnace Batch #DF-502 for industrial casting"
-                    className="w-full subtle-box px-3 py-2 focus:outline-none"
+                    className="w-full subtle-box px-3 py-2"
                   />
                   <div className="flex flex-wrap items-center gap-2">
                     <label className="px-3 py-1.5 rounded-lg subtle-box inline-flex items-center gap-1.5 cursor-pointer">

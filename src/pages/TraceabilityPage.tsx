@@ -21,6 +21,16 @@ export default function TraceabilityPage() {
     void loadEvents();
   }, []);
 
+  const handleExportAuditJson = () => {
+    const blob = new Blob([JSON.stringify(events, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `ecoloop_custody_${lotFilter.trim() || 'all'}.json`;
+    link.click();
+    URL.revokeObjectURL(url);
+  };
+
   return (
     <main className="px-6 md:px-8 pb-10 space-y-5">
       <div className="surface-card p-5 animate-enter delay-1 flex flex-wrap items-center justify-between gap-3">
@@ -30,12 +40,13 @@ export default function TraceabilityPage() {
             Immutable audit log recording listing, verification, offer acceptance, collection, weight, handover, receipt, and reuse proof.
           </p>
         </div>
-        <div className="flex gap-2 text-xs">
+        <div className="flex gap-2 text-xs flex-wrap">
           <input
+            aria-label="Filter custody timeline by Lot ID"
             value={lotFilter}
             onChange={(e) => setLotFilter(e.target.value)}
             placeholder="Filter by Lot ID (e.g. LOT-101)"
-            className="subtle-box px-3 py-1.5 focus:outline-none"
+            className="subtle-box px-3 py-1.5"
           />
           <button
             type="button"
@@ -45,12 +56,20 @@ export default function TraceabilityPage() {
           >
             Filter
           </button>
+          <button
+            type="button"
+            onClick={handleExportAuditJson}
+            disabled={events.length === 0}
+            className="px-3.5 py-1.5 rounded-xl subtle-box font-medium cursor-pointer disabled:opacity-50"
+          >
+            Export Audit JSON
+          </button>
         </div>
       </div>
 
       <div className="surface-card p-6 animate-enter delay-2 space-y-3">
         {loading ? (
-          <div className="text-xs" style={{ color: 'var(--text-secondary)' }}>
+          <div role="status" className="text-xs" style={{ color: 'var(--text-secondary)' }}>
             Loading custody events...
           </div>
         ) : events.length === 0 ? (
@@ -70,7 +89,7 @@ export default function TraceabilityPage() {
                     {ev.evidence_ref && (
                       <span
                         className="px-2 py-0.5 rounded-full text-[10px]"
-                        style={{ background: 'var(--accent-mint)', color: '#16a34a' }}
+                        style={{ background: 'var(--accent-mint)', color: 'var(--text-emerald)' }}
                       >
                         Ref: {ev.evidence_ref}
                       </span>

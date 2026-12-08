@@ -1,28 +1,29 @@
-import { useEffect, useState, type MouseEvent } from 'react';
+import { lazy, Suspense, useEffect, useState, type MouseEvent } from 'react';
 import { flushSync } from 'react-dom';
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
 import Header from './components/Header';
 import NewListingModal from './components/NewListingModal';
 import SidebarRail from './components/SidebarRail';
 import { AuthProvider } from './context/AuthContext';
-import AdminPage from './pages/AdminPage';
-import AiScreeningPage from './pages/AiScreeningPage';
 import AuthPage from './pages/AuthPage';
-import CollectorTasksPage from './pages/CollectorTasksPage';
-import ImpactPage from './pages/ImpactPage';
-import ListingFormPage from './pages/ListingFormPage';
-import MarketplacePage from './pages/MarketplacePage';
-import MatchingResultsPage from './pages/MatchingResultsPage';
-import MaterialDetailPage from './pages/MaterialDetailPage';
-import MyListingsPage from './pages/MyListingsPage';
-import OffersPage from './pages/OffersPage';
-import OnboardingPage from './pages/OnboardingPage';
 import OverviewPage from './pages/OverviewPage';
-import RequirementsPage from './pages/RequirementsPage';
-import RoleDashboardPage from './pages/RoleDashboardPage';
-import TraceabilityPage from './pages/TraceabilityPage';
-import TransactionsPage from './pages/TransactionsPage';
-import VerificationPage from './pages/VerificationPage';
+
+const AdminPage = lazy(() => import('./pages/AdminPage'));
+const AiScreeningPage = lazy(() => import('./pages/AiScreeningPage'));
+const CollectorTasksPage = lazy(() => import('./pages/CollectorTasksPage'));
+const ImpactPage = lazy(() => import('./pages/ImpactPage'));
+const ListingFormPage = lazy(() => import('./pages/ListingFormPage'));
+const MarketplacePage = lazy(() => import('./pages/MarketplacePage'));
+const MatchingResultsPage = lazy(() => import('./pages/MatchingResultsPage'));
+const MaterialDetailPage = lazy(() => import('./pages/MaterialDetailPage'));
+const MyListingsPage = lazy(() => import('./pages/MyListingsPage'));
+const OffersPage = lazy(() => import('./pages/OffersPage'));
+const OnboardingPage = lazy(() => import('./pages/OnboardingPage'));
+const RequirementsPage = lazy(() => import('./pages/RequirementsPage'));
+const RoleDashboardPage = lazy(() => import('./pages/RoleDashboardPage'));
+const TraceabilityPage = lazy(() => import('./pages/TraceabilityPage'));
+const TransactionsPage = lazy(() => import('./pages/TransactionsPage'));
+const VerificationPage = lazy(() => import('./pages/VerificationPage'));
 
 const ROUTE_HEADERS: { match: (path: string) => boolean; title: string; subtitle: string }[] = [
   {
@@ -189,26 +190,36 @@ function WorkspaceShell() {
         />
 
         <div id="main-content" tabIndex={-1} className="focus:outline-none">
-          <Routes>
-            <Route path="/" element={<OverviewPage counterKey={counterKey} />} />
-            <Route path="/login" element={<AuthPage />} />
-            <Route path="/onboarding" element={<OnboardingPage />} />
-            <Route path="/dashboard" element={<RoleDashboardPage />} />
-            <Route path="/listings/new" element={<ListingFormPage />} />
-            <Route path="/listings/mine" element={<MyListingsPage />} />
-            <Route path="/marketplace" element={<MarketplacePage />} />
-            <Route path="/materials/:id" element={<MaterialDetailPage />} />
-            <Route path="/ai-screening" element={<AiScreeningPage />} />
-            <Route path="/verification" element={<VerificationPage />} />
-            <Route path="/requirements" element={<RequirementsPage />} />
-            <Route path="/matching" element={<MatchingResultsPage />} />
-            <Route path="/offers" element={<OffersPage />} />
-            <Route path="/transactions" element={<TransactionsPage />} />
-            <Route path="/collector" element={<CollectorTasksPage />} />
-            <Route path="/traceability" element={<TraceabilityPage />} />
-            <Route path="/impact" element={<ImpactPage />} />
-            <Route path="/admin" element={<AdminPage />} />
-          </Routes>
+          <Suspense
+            fallback={
+              <main className="px-6 md:px-8 pb-10">
+                <div role="status" aria-live="polite" className="surface-card p-6 text-xs" style={{ color: 'var(--text-secondary)' }}>
+                  Loading workspace view...
+                </div>
+              </main>
+            }
+          >
+            <Routes>
+              <Route path="/" element={<OverviewPage counterKey={counterKey} />} />
+              <Route path="/login" element={<AuthPage />} />
+              <Route path="/onboarding" element={<OnboardingPage />} />
+              <Route path="/dashboard" element={<RoleDashboardPage />} />
+              <Route path="/listings/new" element={<ListingFormPage />} />
+              <Route path="/listings/mine" element={<MyListingsPage />} />
+              <Route path="/marketplace" element={<MarketplacePage />} />
+              <Route path="/materials/:id" element={<MaterialDetailPage />} />
+              <Route path="/ai-screening" element={<AiScreeningPage />} />
+              <Route path="/verification" element={<VerificationPage />} />
+              <Route path="/requirements" element={<RequirementsPage />} />
+              <Route path="/matching" element={<MatchingResultsPage />} />
+              <Route path="/offers" element={<OffersPage />} />
+              <Route path="/transactions" element={<TransactionsPage />} />
+              <Route path="/collector" element={<CollectorTasksPage />} />
+              <Route path="/traceability" element={<TraceabilityPage />} />
+              <Route path="/impact" element={<ImpactPage />} />
+              <Route path="/admin" element={<AdminPage />} />
+            </Routes>
+          </Suspense>
         </div>
       </div>
 

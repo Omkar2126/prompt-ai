@@ -162,39 +162,42 @@ export default function ListingFormPage() {
         <form onSubmit={onFormSubmit} className="space-y-4 text-xs">
           <div className="grid sm:grid-cols-2 gap-3">
             <div>
-              <label className="block mb-1" style={{ color: 'var(--text-secondary)' }}>
+              <label htmlFor="lot-title" className="block mb-1" style={{ color: 'var(--text-secondary)' }}>
                 Material Name *
               </label>
               <input
+                id="lot-title"
                 required
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="e.g., Industrial Aluminium 6061 CNC Offcuts"
-                className="w-full subtle-box px-3 py-2 focus:outline-none"
+                className="w-full subtle-box px-3 py-2"
               />
             </div>
             <div>
-              <label className="block mb-1" style={{ color: 'var(--text-secondary)' }}>
+              <label htmlFor="lot-process" className="block mb-1" style={{ color: 'var(--text-secondary)' }}>
                 Source Industrial Process *
               </label>
               <input
+                id="lot-process"
                 required
                 value={sourceProcess}
                 onChange={(e) => setSourceProcess(e.target.value)}
-                className="w-full subtle-box px-3 py-2 focus:outline-none"
+                className="w-full subtle-box px-3 py-2"
               />
             </div>
           </div>
 
           <div className="grid sm:grid-cols-4 gap-3">
             <div>
-              <label className="block mb-1" style={{ color: 'var(--text-secondary)' }}>
+              <label htmlFor="lot-category" className="block mb-1" style={{ color: 'var(--text-secondary)' }}>
                 Category *
               </label>
               <select
+                id="lot-category"
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
-                className="w-full subtle-box px-3 py-2 focus:outline-none"
+                className="w-full subtle-box px-3 py-2"
               >
                 <option value="Metal">Metal</option>
                 <option value="Plastic">Plastic</option>
@@ -204,38 +207,41 @@ export default function ListingFormPage() {
               </select>
             </div>
             <div>
-              <label className="block mb-1" style={{ color: 'var(--text-secondary)' }}>
+              <label htmlFor="lot-subtype" className="block mb-1" style={{ color: 'var(--text-secondary)' }}>
                 Subtype *
               </label>
               <input
+                id="lot-subtype"
                 required
                 value={subtype}
                 onChange={(e) => setSubtype(e.target.value)}
-                className="w-full subtle-box px-3 py-2 focus:outline-none"
+                className="w-full subtle-box px-3 py-2"
               />
             </div>
             <div>
-              <label className="block mb-1" style={{ color: 'var(--text-secondary)' }}>
+              <label htmlFor="lot-qty" className="block mb-1" style={{ color: 'var(--text-secondary)' }}>
                 Quantity *
               </label>
               <input
+                id="lot-qty"
                 type="number"
                 min="1"
                 step="any"
                 required
                 value={quantityKg}
                 onChange={(e) => setQuantityKg(e.target.value)}
-                className="w-full subtle-box px-3 py-2 focus:outline-none"
+                className="w-full subtle-box px-3 py-2"
               />
             </div>
             <div>
-              <label className="block mb-1" style={{ color: 'var(--text-secondary)' }}>
+              <label htmlFor="lot-unit" className="block mb-1" style={{ color: 'var(--text-secondary)' }}>
                 Unit
               </label>
               <select
+                id="lot-unit"
                 value={unit}
                 onChange={(e) => setUnit(e.target.value)}
-                className="w-full subtle-box px-3 py-2 focus:outline-none"
+                className="w-full subtle-box px-3 py-2"
               >
                 <option value="kg">kg</option>
                 <option value="MT">MT</option>
@@ -245,49 +251,53 @@ export default function ListingFormPage() {
 
           <div className="grid sm:grid-cols-3 gap-3">
             <div>
-              <label className="block mb-1" style={{ color: 'var(--text-secondary)' }}>
+              <label htmlFor="lot-condition" className="block mb-1" style={{ color: 'var(--text-secondary)' }}>
                 Material Condition *
               </label>
               <input
+                id="lot-condition"
                 required
                 value={conditionNotes}
                 onChange={(e) => setConditionNotes(e.target.value)}
-                className="w-full subtle-box px-3 py-2 focus:outline-none"
+                className="w-full subtle-box px-3 py-2"
               />
             </div>
             <div>
-              <label className="block mb-1" style={{ color: 'var(--text-secondary)' }}>
+              <label htmlFor="lot-location" className="block mb-1" style={{ color: 'var(--text-secondary)' }}>
                 Approx. Location *
               </label>
               <input
+                id="lot-location"
                 required
                 value={approxLocation}
                 onChange={(e) => setApproxLocation(e.target.value)}
-                className="w-full subtle-box px-3 py-2 focus:outline-none"
+                className="w-full subtle-box px-3 py-2"
               />
             </div>
             <div>
-              <label className="block mb-1" style={{ color: 'var(--text-secondary)' }}>
+              <label htmlFor="lot-region" className="block mb-1" style={{ color: 'var(--text-secondary)' }}>
                 Region Cluster *
               </label>
               <input
+                id="lot-region"
                 required
                 value={region}
                 onChange={(e) => setRegion(e.target.value)}
-                className="w-full subtle-box px-3 py-2 focus:outline-none"
+                className="w-full subtle-box px-3 py-2"
               />
             </div>
           </div>
 
           <div className="grid sm:grid-cols-3 gap-3">
             <div>
-              <label className="block mb-1" style={{ color: 'var(--text-secondary)' }}>
+              <label htmlFor="lot-availability" className="block mb-1" style={{ color: 'var(--text-secondary)' }}>
                 Availability
               </label>
               <select
+                id="lot-availability"
                 value={availabilityStatus}
                 onChange={(e) => setAvailabilityStatus(e.target.value)}
-                className="w-full subtle-box px-3 py-2 focus:outline-none"
+                className="w-full subtle-box px-3 py-2"
               >
                 <option value="Immediate">Immediate</option>
                 <option value="Within 48 hours">Within 48 hours</option>
@@ -295,39 +305,42 @@ export default function ListingFormPage() {
               </select>
             </div>
             <div>
-              <label className="block mb-1" style={{ color: 'var(--text-secondary)' }}>
+              <label htmlFor="lot-handling" className="block mb-1" style={{ color: 'var(--text-secondary)' }}>
                 Handling Requirements
               </label>
               <input
+                id="lot-handling"
                 value={handlingRequirements}
                 onChange={(e) => setHandlingRequirements(e.target.value)}
-                className="w-full subtle-box px-3 py-2 focus:outline-none"
+                className="w-full subtle-box px-3 py-2"
               />
             </div>
             <div>
-              <label className="block mb-1" style={{ color: 'var(--text-secondary)' }}>
+              <label htmlFor="lot-value" className="block mb-1" style={{ color: 'var(--text-secondary)' }}>
                 Estimated Value (INR)
               </label>
               <input
+                id="lot-value"
                 type="number"
                 min="0"
                 value={estimatedValueInr}
                 onChange={(e) => setEstimatedValueInr(e.target.value)}
-                className="w-full subtle-box px-3 py-2 focus:outline-none"
+                className="w-full subtle-box px-3 py-2"
               />
             </div>
           </div>
 
           <div>
-            <label className="block mb-1" style={{ color: 'var(--text-secondary)' }}>
+            <label htmlFor="lot-description" className="block mb-1" style={{ color: 'var(--text-secondary)' }}>
               Detailed Description & Evidence Notes
             </label>
             <textarea
+              id="lot-description"
               rows={3}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Describe alloy series, moisture/oil bounds, packaging format, and storage..."
-              className="w-full subtle-box px-3 py-2 focus:outline-none"
+              className="w-full subtle-box px-3 py-2"
             />
           </div>
 

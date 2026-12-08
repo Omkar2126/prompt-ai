@@ -85,10 +85,11 @@ export default function AdminPage() {
                 <div><strong>Buyer:</strong> {tx.buyer_company} ({tx.accepted_quantity_kg} kg)</div>
                 <div><strong>Summary:</strong> {tx.reuse_summary}</div>
                 <input
+                  aria-label={`Reuse verification notes for ${tx.id}`}
                   value={reviewNotes[tx.id] ?? ''}
                   onChange={(e) => setReviewNotes((p) => ({ ...p, [tx.id]: e.target.value }))}
                   placeholder="Verifier review notes..."
-                  className="w-full subtle-box px-3 py-1.5 focus:outline-none"
+                  className="w-full subtle-box px-3 py-1.5"
                 />
                 <div className="flex gap-2">
                   <button
@@ -130,10 +131,11 @@ export default function AdminPage() {
                 {d.status === 'open' && (
                   <div className="flex gap-2 pt-1">
                     <input
+                      aria-label={`Resolution notes for dispute ${d.id}`}
                       value={resolutionNotes[d.id] ?? ''}
                       onChange={(e) => setResolutionNotes((p) => ({ ...p, [d.id]: e.target.value }))}
                       placeholder="Resolution note..."
-                      className="flex-1 subtle-box px-3 py-1.5 focus:outline-none"
+                      className="flex-1 subtle-box px-3 py-1.5"
                     />
                     <button
                       type="button"

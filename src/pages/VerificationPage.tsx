@@ -65,10 +65,12 @@ export default function VerificationPage() {
   return (
     <main className="px-6 md:px-8 pb-10 space-y-5">
       <div className="tab-bar flex items-center justify-between pb-2">
-        <div className="flex items-center gap-6 relative">
+        <div className="flex items-center gap-6 relative" role="tablist" aria-label="Verification view">
           <button
             ref={listBtnRef}
             type="button"
+            role="tab"
+            aria-selected={taskView === 'list'}
             onClick={() => setTaskView('list')}
             className="text-xs font-semibold pb-2 cursor-pointer"
             style={{ color: taskView === 'list' ? 'var(--text-primary)' : 'var(--text-secondary)' }}
@@ -78,6 +80,8 @@ export default function VerificationPage() {
           <button
             ref={boardBtnRef}
             type="button"
+            role="tab"
+            aria-selected={taskView === 'board'}
             onClick={() => setTaskView('board')}
             className="text-xs font-semibold pb-2 cursor-pointer"
             style={{ color: taskView === 'board' ? 'var(--text-primary)' : 'var(--text-secondary)' }}
@@ -137,12 +141,14 @@ export default function VerificationPage() {
                     <div className="space-y-2 pt-1">
                       <div className="grid grid-cols-2 gap-2">
                         <input
+                          aria-label={`Verified grade for ${lot.id}`}
                           value={gradeMap[lot.id] ?? `Grade A / ${lot.subtype || lot.category}`}
                           onChange={(e) => setGradeMap((p) => ({ ...p, [lot.id]: e.target.value }))}
                           placeholder="Verified Grade"
-                          className="subtle-box px-2.5 py-1.5 focus:outline-none"
+                          className="subtle-box px-2.5 py-1.5"
                         />
                         <input
+                          aria-label={`Purity percentage for ${lot.id}`}
                           type="number"
                           min="0"
                           max="100"
@@ -150,14 +156,15 @@ export default function VerificationPage() {
                           value={purityMap[lot.id] ?? '97.5'}
                           onChange={(e) => setPurityMap((p) => ({ ...p, [lot.id]: e.target.value }))}
                           placeholder="Purity %"
-                          className="subtle-box px-2.5 py-1.5 focus:outline-none"
+                          className="subtle-box px-2.5 py-1.5"
                         />
                       </div>
                       <input
+                        aria-label={`Tester inspection notes for ${lot.id}`}
                         value={notesMap[lot.id] ?? 'Moisture & alloy check passed; cleared for marketplace.'}
                         onChange={(e) => setNotesMap((p) => ({ ...p, [lot.id]: e.target.value }))}
                         placeholder="Tester inspection notes"
-                        className="w-full subtle-box px-2.5 py-1.5 focus:outline-none"
+                        className="w-full subtle-box px-2.5 py-1.5"
                       />
                       <div className="flex items-center gap-2 pt-1">
                         <button

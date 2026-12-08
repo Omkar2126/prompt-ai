@@ -54,6 +54,9 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   });
 
   if (!res.ok) {
+    if (res.status === 401 && path !== '/api/auth/login') {
+      setStoredToken(null);
+    }
     let message =
       res.status === 404 && !API_BASE
         ? 'API endpoint returned 404. Deploy/start the FastAPI backend and set VITE_API_BASE_URL to its URL.'

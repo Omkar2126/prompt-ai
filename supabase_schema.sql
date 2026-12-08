@@ -154,6 +154,16 @@ CREATE TABLE IF NOT EXISTS custody_events (
     created_at TEXT NOT NULL
 );
 
+CREATE INDEX IF NOT EXISTS idx_scrap_lots_status ON scrap_lots(status);
+CREATE INDEX IF NOT EXISTS idx_scrap_lots_generator ON scrap_lots(generator_user_id);
+CREATE INDEX IF NOT EXISTS idx_offers_lot ON offers(lot_id);
+CREATE INDEX IF NOT EXISTS idx_offers_buyer ON offers(buyer_user_id);
+CREATE INDEX IF NOT EXISTS idx_tx_lot ON transactions(lot_id);
+CREATE INDEX IF NOT EXISTS idx_tx_buyer ON transactions(buyer_user_id);
+CREATE INDEX IF NOT EXISTS idx_tx_collector ON transactions(collector_user_id);
+CREATE INDEX IF NOT EXISTS idx_disputes_tx ON disputes(transaction_id);
+CREATE INDEX IF NOT EXISTS idx_events_lot ON custody_events(lot_id);
+
 -- ============================================================
 -- SEED DEMO DATA (Password for all 4 demo accounts: EcoLoopDemo@2026)
 -- ============================================================

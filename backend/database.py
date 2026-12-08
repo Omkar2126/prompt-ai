@@ -87,6 +87,8 @@ def get_conn() -> DBConnection:
     raw = sqlite3.connect(DB_PATH, check_same_thread=False)
     raw.row_factory = sqlite3.Row
     raw.execute("PRAGMA foreign_keys = ON")
+    raw.execute("PRAGMA journal_mode = WAL")
+    raw.execute("PRAGMA busy_timeout = 5000")
     return DBConnection(raw, False)
 
 
@@ -354,6 +356,19 @@ def init_db() -> None:
         )
         """
     )
+
+    for index_sql in (
+        "CREATE INDEX IF NOT EXISTS idx_scrap_lots_status ON scrap_lots(status)",
+        "CREATE INDEX IF NOT EXISTS idx_scrap_lots_generator ON scrap_lots(generator_user_id)",
+        "CREATE INDEX IF NOT EXISTS idx_offers_lot ON offers(lot_id)",
+        "CREATE INDEX IF NOT EXISTS idx_offers_buyer ON offers(buyer_user_id)",
+        "CREATE INDEX IF NOT EXISTS idx_tx_lot ON transactions(lot_id)",
+        "CREATE INDEX IF NOT EXISTS idx_tx_buyer ON transactions(buyer_user_id)",
+        "CREATE INDEX IF NOT EXISTS idx_tx_collector ON transactions(collector_user_id)",
+        "CREATE INDEX IF NOT EXISTS idx_disputes_tx ON disputes(transaction_id)",
+        "CREATE INDEX IF NOT EXISTS idx_events_lot ON custody_events(lot_id)",
+    ):
+        cur.execute(index_sql)
 
     _seed_demo_data(conn)
     conn.commit()

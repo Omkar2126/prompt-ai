@@ -279,10 +279,11 @@ export default function MaterialDetailPage() {
             {user && (user.role === 'buyer' || user.role === 'admin') && (
               <form onSubmit={handleRequestDetails} className="flex gap-2">
                 <input
+                  aria-label="Ask generator a question about this material"
                   value={detailMsg}
                   onChange={(e) => setDetailMsg(e.target.value)}
                   placeholder="Ask generator about packaging, alloy cert..."
-                  className="flex-1 subtle-box px-3 py-2 focus:outline-none"
+                  className="flex-1 subtle-box px-3 py-2"
                 />
                 <button
                   type="submit"
@@ -308,10 +309,11 @@ export default function MaterialDetailPage() {
                   ) : user && (user.role === 'generator' || user.role === 'admin') ? (
                     <div className="flex gap-2 pt-1">
                       <input
+                        aria-label={`Reply to detail request ${dr.id}`}
                         value={replyText[dr.id] || ''}
                         onChange={(e) => setReplyText((p) => ({ ...p, [dr.id]: e.target.value }))}
                         placeholder="Reply to buyer..."
-                        className="flex-1 subtle-box px-2 py-1 focus:outline-none"
+                        className="flex-1 subtle-box px-2 py-1"
                       />
                       <button
                         type="button"

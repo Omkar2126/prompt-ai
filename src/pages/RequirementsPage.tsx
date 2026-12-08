@@ -77,13 +77,14 @@ export default function RequirementsPage() {
         <form onSubmit={handleCreate} className="space-y-3 text-xs">
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block mb-1" style={{ color: 'var(--text-secondary)' }}>
+              <label htmlFor="req-category" className="block mb-1" style={{ color: 'var(--text-secondary)' }}>
                 Category
               </label>
               <select
+                id="req-category"
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
-                className="w-full subtle-box px-3 py-2 focus:outline-none"
+                className="w-full subtle-box px-3 py-2"
               >
                 <option value="Metal">Metal</option>
                 <option value="Plastic">Plastic</option>
@@ -92,72 +93,78 @@ export default function RequirementsPage() {
               </select>
             </div>
             <div>
-              <label className="block mb-1" style={{ color: 'var(--text-secondary)' }}>
+              <label htmlFor="req-subtype" className="block mb-1" style={{ color: 'var(--text-secondary)' }}>
                 Target Subtype / Alloy
               </label>
               <input
+                id="req-subtype"
                 value={subtype}
                 onChange={(e) => setSubtype(e.target.value)}
-                className="w-full subtle-box px-3 py-2 focus:outline-none"
+                className="w-full subtle-box px-3 py-2"
               />
             </div>
           </div>
 
           <div>
-            <label className="block mb-1" style={{ color: 'var(--text-secondary)' }}>
+            <label htmlFor="req-specs" className="block mb-1" style={{ color: 'var(--text-secondary)' }}>
               Required Specifications
             </label>
             <input
+              id="req-specs"
               value={specs}
               onChange={(e) => setSpecs(e.target.value)}
-              className="w-full subtle-box px-3 py-2 focus:outline-none"
+              className="w-full subtle-box px-3 py-2"
             />
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block mb-1" style={{ color: 'var(--text-secondary)' }}>
+              <label htmlFor="req-min-qty" className="block mb-1" style={{ color: 'var(--text-secondary)' }}>
                 Min Quantity (kg)
               </label>
               <input
+                id="req-min-qty"
                 type="number"
                 value={minQty}
                 onChange={(e) => setMinQty(e.target.value)}
-                className="w-full subtle-box px-3 py-2 focus:outline-none"
+                className="w-full subtle-box px-3 py-2"
               />
             </div>
             <div>
-              <label className="block mb-1" style={{ color: 'var(--text-secondary)' }}>
+              <label htmlFor="req-max-qty" className="block mb-1" style={{ color: 'var(--text-secondary)' }}>
                 Max Quantity (kg)
               </label>
               <input
+                id="req-max-qty"
                 type="number"
                 value={maxQty}
                 onChange={(e) => setMaxQty(e.target.value)}
-                className="w-full subtle-box px-3 py-2 focus:outline-none"
+                className="w-full subtle-box px-3 py-2"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-3 gap-3">
             <div>
-              <label className="block mb-1" style={{ color: 'var(--text-secondary)' }}>
+              <label htmlFor="req-region" className="block mb-1" style={{ color: 'var(--text-secondary)' }}>
                 Preferred Region
               </label>
               <input
+                id="req-region"
                 value={region}
                 onChange={(e) => setRegion(e.target.value)}
-                className="w-full subtle-box px-3 py-2 focus:outline-none"
+                className="w-full subtle-box px-3 py-2"
               />
             </div>
             <div>
-              <label className="block mb-1" style={{ color: 'var(--text-secondary)' }}>
+              <label htmlFor="req-distance" className="block mb-1" style={{ color: 'var(--text-secondary)' }}>
                 Distance Band
               </label>
               <select
+                id="req-distance"
                 value={distanceBand}
                 onChange={(e) => setDistanceBand(e.target.value)}
-                className="w-full subtle-box px-3 py-2 focus:outline-none"
+                className="w-full subtle-box px-3 py-2"
               >
                 <option value="same_cluster">Same Cluster</option>
                 <option value="regional">Regional</option>
@@ -166,13 +173,14 @@ export default function RequirementsPage() {
               </select>
             </div>
             <div>
-              <label className="block mb-1" style={{ color: 'var(--text-secondary)' }}>
+              <label htmlFor="req-avail" className="block mb-1" style={{ color: 'var(--text-secondary)' }}>
                 Availability
               </label>
               <select
+                id="req-avail"
                 value={availability}
                 onChange={(e) => setAvailability(e.target.value)}
-                className="w-full subtle-box px-3 py-2 focus:outline-none"
+                className="w-full subtle-box px-3 py-2"
               >
                 <option value="Immediate">Immediate</option>
                 <option value="Within 48 hours">Within 48 hours</option>

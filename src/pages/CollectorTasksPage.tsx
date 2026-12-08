@@ -120,18 +120,20 @@ export default function CollectorTasksPage() {
 
                   <div className="grid grid-cols-2 gap-2">
                     <input
+                      aria-label={`Actual collected weight in kg for ${tx.id}`}
                       type="number"
                       step="any"
                       value={weightMap[tx.id] ?? String(tx.agreed_quantity_kg)}
                       onChange={(e) => setWeightMap((p) => ({ ...p, [tx.id]: e.target.value }))}
                       placeholder="Actual weight (kg)"
-                      className="subtle-box px-3 py-1.5 focus:outline-none"
+                      className="subtle-box px-3 py-1.5"
                     />
                     <input
+                      aria-label={`Pickup notes for ${tx.id}`}
                       value={notesMap[tx.id] ?? 'Gate weighbridge slip verified'}
                       onChange={(e) => setNotesMap((p) => ({ ...p, [tx.id]: e.target.value }))}
                       placeholder="Pickup / slip notes"
-                      className="subtle-box px-3 py-1.5 focus:outline-none"
+                      className="subtle-box px-3 py-1.5"
                     />
                   </div>
 
