@@ -131,4 +131,5 @@ npm run build
 
 ## 15. Deployment Link
 - **Repository:** https://github.com/Omkar2126/prompt-ai (`main` branch)
-- **Live Deployment:** Pending public host provisioning (see local setup above; ready to deploy frontend to Vercel/Netlify and FastAPI backend to Render/Railway).
+- **Live Frontend Deployment:** https://ecoloop-dusky.vercel.app/
+- **Backend API Setup:** Deploy `main.py` to Render (`uvicorn main:app --host 0.0.0.0 --port $PORT`) and set `VITE_API_BASE_URL` in Vercel to that live backend URL.
