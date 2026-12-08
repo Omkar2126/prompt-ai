@@ -144,6 +144,8 @@ def onboard_organization(payload: OnboardOrgRequest, token: dict = Depends(get_c
         conn.commit()
         updated_user = get_user_by_id(conn, user["id"])
         org_row = conn.execute("SELECT * FROM organizations WHERE id = ?", (org_id,)).fetchone()
+        if not org_row:
+            raise HTTPException(status_code=404, detail="Organization not found")
     return {"user": updated_user, "organization": dict(org_row)}
 
 

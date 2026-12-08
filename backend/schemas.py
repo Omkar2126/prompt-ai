@@ -1,6 +1,6 @@
 from typing import List, Optional
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 
 class RegisterRequest(BaseModel):
@@ -9,6 +9,13 @@ class RegisterRequest(BaseModel):
     full_name: str = Field(..., min_length=2, max_length=100)
     # Prevent privilege escalation via self-registration; admin accounts are provisioned only.
     role: str = Field(..., pattern="^(generator|buyer|collector)$")
+
+    @field_validator("password")
+    @classmethod
+    def validate_password_complexity(cls, v: str) -> str:
+        if not any(c.isalpha() for c in v) or not any(c.isdigit() for c in v):
+            raise ValueError("Password must include at least one letter and one number")
+        return v
 
 
 class LoginRequest(BaseModel):

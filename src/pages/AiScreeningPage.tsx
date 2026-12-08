@@ -165,54 +165,59 @@ export default function AiScreeningPage() {
                   <div className="font-semibold">Manual Classification Fallback</div>
                   <div className="grid sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="block mb-1" style={{ color: 'var(--text-secondary)' }}>
+                      <label htmlFor="manual-categories" className="block mb-1" style={{ color: 'var(--text-secondary)' }}>
                         Suggested Categories (comma-separated)
                       </label>
                       <input
+                        id="manual-categories"
                         value={manualCategories}
                         onChange={(e) => setManualCategories(e.target.value)}
-                        className="w-full subtle-box px-3 py-2 focus:outline-none"
+                        className="w-full subtle-box px-3 py-2"
                       />
                     </div>
                     <div>
-                      <label className="block mb-1" style={{ color: 'var(--text-secondary)' }}>
+                      <label htmlFor="manual-chars" className="block mb-1" style={{ color: 'var(--text-secondary)' }}>
                         Visible Characteristics
                       </label>
                       <input
+                        id="manual-chars"
                         value={manualChars}
                         onChange={(e) => setManualChars(e.target.value)}
-                        className="w-full subtle-box px-3 py-2 focus:outline-none"
+                        className="w-full subtle-box px-3 py-2"
                       />
                     </div>
                   </div>
                   <div className="grid sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="block mb-1" style={{ color: 'var(--text-secondary)' }}>
+                      <label htmlFor="manual-missing" className="block mb-1" style={{ color: 'var(--text-secondary)' }}>
                         Missing Specifications
                       </label>
                       <input
+                        id="manual-missing"
                         value={manualMissing}
                         onChange={(e) => setManualMissing(e.target.value)}
-                        className="w-full subtle-box px-3 py-2 focus:outline-none"
+                        className="w-full subtle-box px-3 py-2"
                       />
                     </div>
                     <div>
-                      <label className="block mb-1" style={{ color: 'var(--text-secondary)' }}>
+                      <label htmlFor="manual-hazards" className="block mb-1" style={{ color: 'var(--text-secondary)' }}>
                         Hazard / Residue Flags
                       </label>
                       <input
+                        id="manual-hazards"
                         value={manualHazards}
                         onChange={(e) => setManualHazards(e.target.value)}
                         placeholder="Optional hazard notes"
-                        className="w-full subtle-box px-3 py-2 focus:outline-none"
+                        className="w-full subtle-box px-3 py-2"
                       />
                     </div>
                   </div>
                   <div>
-                    <label className="block mb-1" style={{ color: 'var(--text-secondary)' }}>
+                    <label htmlFor="manual-summary" className="block mb-1" style={{ color: 'var(--text-secondary)' }}>
                       Advisory Summary
                     </label>
                     <input
+                      id="manual-summary"
                       value={manualSummary}
                       onChange={(e) => setManualSummary(e.target.value)}
                       className="w-full subtle-box px-3 py-2 focus:outline-none"
