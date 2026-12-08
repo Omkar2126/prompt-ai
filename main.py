@@ -1,5 +1,8 @@
+import base64
 import json
+import mimetypes
 import secrets
+import urllib.request
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
@@ -18,11 +21,19 @@ from backend.auth import (
     require_roles,
     verify_password,
 )
-from backend.config import GEMINI_API_KEY, UPLOAD_DIR
+from backend.config import (
+    GEMINI_API_KEY,
+    IS_SERVERLESS,
+    SUPABASE_SERVICE_ROLE_KEY,
+    SUPABASE_STORAGE_BUCKET,
+    SUPABASE_URL,
+    UPLOAD_DIR,
+)
 from backend.database import (
     append_custody_event,
     get_conn,
     init_db,
+    is_postgres,
     row_to_lot,
     row_to_tx,
     utc_now,
@@ -208,10 +219,12 @@ class DetailResponsePayload(BaseModel):
 
 
 @app.get("/")
+@app.get("/api/health")
 def health_check():
     return {
         "service": "ECO LOOP CHAIN API",
         "status": "running",
+        "database": "supabase-postgres" if is_postgres() else "sqlite",
         "gemini_configured": bool(GEMINI_API_KEY),
         "roles": list(VALID_ROLES),
     }
@@ -337,9 +350,37 @@ async def upload_evidence_files(
             raise HTTPException(status_code=400, detail=f"File '{file.filename}' exceeds 5 MB limit")
 
         safe_name = f"{token['sub']}_{secrets.token_hex(6)}{ext}"
-        dest = UPLOAD_DIR / safe_name
-        dest.write_bytes(content)
-        saved_urls.append(f"/uploads/{safe_name}")
+        mime_type = file.content_type or mimetypes.guess_type(safe_name)[0] or "application/octet-stream"
+
+        if SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY:
+            upload_endpoint = f"{SUPABASE_URL}/storage/v1/object/{SUPABASE_STORAGE_BUCKET}/{safe_name}"
+            req = urllib.request.Request(
+                upload_endpoint,
+                data=content,
+                headers={
+                    "Authorization": f"Bearer {SUPABASE_SERVICE_ROLE_KEY}",
+                    "apikey": SUPABASE_SERVICE_ROLE_KEY,
+                    "Content-Type": mime_type,
+                    "x-upsert": "true",
+                },
+                method="POST",
+            )
+            with urllib.request.urlopen(req, timeout=15) as resp:
+                if resp.status not in (200, 201):
+                    raise HTTPException(status_code=502, detail="Supabase Storage upload failed")
+            saved_urls.append(f"{SUPABASE_URL}/storage/v1/object/public/{SUPABASE_STORAGE_BUCKET}/{safe_name}")
+        elif IS_SERVERLESS:
+            if len(content) > 1_500_000:
+                raise HTTPException(
+                    status_code=400,
+                    detail="File exceeds 1.5 MB serverless inline limit (configure SUPABASE_URL & SUPABASE_SERVICE_ROLE_KEY for larger files)",
+                )
+            b64 = base64.b64encode(content).decode("ascii")
+            saved_urls.append(f"data:{mime_type};base64,{b64}")
+        else:
+            dest = UPLOAD_DIR / safe_name
+            dest.write_bytes(content)
+            saved_urls.append(f"/uploads/{safe_name}")
 
     return {"urls": saved_urls}
 

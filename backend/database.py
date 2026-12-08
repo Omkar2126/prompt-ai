@@ -1,24 +1,95 @@
 import json
 import sqlite3
 from datetime import datetime, timezone
-from typing import Any, Dict, List
+from typing import Any, Dict, Iterable, List, Optional, Sequence
 
 from backend.auth import hash_password
-from backend.config import DB_PATH
+from backend.config import DATABASE_URL, DB_PATH
+
+try:
+    import psycopg2
+    import psycopg2.extras
+except ImportError:
+    psycopg2 = None  # type: ignore
+
+
+def is_postgres() -> bool:
+    return bool(DATABASE_URL)
 
 
 def utc_now() -> str:
     return datetime.now(timezone.utc).isoformat()
 
 
-def get_conn() -> sqlite3.Connection:
-    conn = sqlite3.connect(DB_PATH, check_same_thread=False)
-    conn.row_factory = sqlite3.Row
-    conn.execute("PRAGMA foreign_keys = ON")
-    return conn
+def _adapt_sql(sql: str, postgres: bool) -> str:
+    if not postgres:
+        return sql
+    # Convert SQLite '?' placeholders to psycopg2 '%s'
+    return sql.replace("?", "%s")
 
 
-def row_to_lot(row: sqlite3.Row) -> Dict[str, Any]:
+class DBCursor:
+    def __init__(self, raw_cursor: Any, postgres: bool) -> None:
+        self._cur = raw_cursor
+        self._pg = postgres
+
+    def execute(self, sql: str, params: Sequence[Any] = ()) -> "DBCursor":
+        self._cur.execute(_adapt_sql(sql, self._pg), tuple(params))
+        return self
+
+    def executemany(self, sql: str, seq_of_params: Iterable[Sequence[Any]]) -> "DBCursor":
+        self._cur.executemany(_adapt_sql(sql, self._pg), [tuple(p) for p in seq_of_params])
+        return self
+
+    def fetchone(self) -> Optional[Dict[str, Any]]:
+        row = self._cur.fetchone()
+        if row is None:
+            return None
+        return dict(row)
+
+    def fetchall(self) -> List[Dict[str, Any]]:
+        return [dict(r) for r in self._cur.fetchall()]
+
+
+class DBConnection:
+    def __init__(self, raw_conn: Any, postgres: bool) -> None:
+        self._conn = raw_conn
+        self._pg = postgres
+
+    def cursor(self) -> DBCursor:
+        if self._pg:
+            return DBCursor(self._conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor), True)
+        return DBCursor(self._conn.cursor(), False)
+
+    def execute(self, sql: str, params: Sequence[Any] = ()) -> DBCursor:
+        cur = self.cursor()
+        return cur.execute(sql, params)
+
+    def commit(self) -> None:
+        self._conn.commit()
+
+    def close(self) -> None:
+        self._conn.close()
+
+
+def get_conn() -> DBConnection:
+    if is_postgres():
+        if psycopg2 is None:
+            raise RuntimeError("psycopg2-binary is required when DATABASE_URL is configured")
+        dsn = DATABASE_URL
+        if "sslmode=" not in dsn and "localhost" not in dsn and "127.0.0.1" not in dsn:
+            sep = "&" if "?" in dsn else "?"
+            dsn = f"{dsn}{sep}sslmode=require"
+        raw = psycopg2.connect(dsn)
+        return DBConnection(raw, True)
+
+    raw = sqlite3.connect(DB_PATH, check_same_thread=False)
+    raw.row_factory = sqlite3.Row
+    raw.execute("PRAGMA foreign_keys = ON")
+    return DBConnection(raw, False)
+
+
+def row_to_lot(row: Dict[str, Any]) -> Dict[str, Any]:
     d = dict(row)
     d["images"] = json.loads(d.pop("images_json", "[]") or "[]")
     ai_raw = d.pop("ai_screening_json", None)
@@ -27,7 +98,7 @@ def row_to_lot(row: sqlite3.Row) -> Dict[str, Any]:
     return d
 
 
-def row_to_tx(row: sqlite3.Row) -> Dict[str, Any]:
+def row_to_tx(row: Dict[str, Any]) -> Dict[str, Any]:
     d = dict(row)
     d["pickup_evidence"] = json.loads(d.pop("pickup_evidence_json", "[]") or "[]")
     d["reuse_evidence"] = json.loads(d.pop("reuse_evidence_json", "[]") or "[]")
@@ -35,7 +106,7 @@ def row_to_tx(row: sqlite3.Row) -> Dict[str, Any]:
 
 
 def append_custody_event(
-    conn: sqlite3.Connection,
+    conn: DBConnection,
     *,
     lot_id: str,
     event_type: str,
@@ -43,9 +114,9 @@ def append_custody_event(
     actor_role: str,
     actor_name: str,
     summary: str,
-    transaction_id: str | None = None,
-    quantity_kg: float | None = None,
-    evidence_ref: str | None = None,
+    transaction_id: Optional[str] = None,
+    quantity_kg: Optional[float] = None,
+    evidence_ref: Optional[str] = None,
 ) -> None:
     conn.execute(
         """
@@ -72,6 +143,7 @@ def append_custody_event(
 def init_db() -> None:
     conn = get_conn()
     cur = conn.cursor()
+    auto_id_col = "SERIAL PRIMARY KEY" if is_postgres() else "INTEGER PRIMARY KEY AUTOINCREMENT"
 
     cur.execute(
         """
@@ -249,9 +321,9 @@ def init_db() -> None:
     )
 
     cur.execute(
-        """
+        f"""
         CREATE TABLE IF NOT EXISTS custody_events (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            id {auto_id_col},
             lot_id TEXT NOT NULL,
             transaction_id TEXT,
             event_type TEXT NOT NULL,
@@ -271,10 +343,11 @@ def init_db() -> None:
     conn.close()
 
 
-def _seed_demo_data(conn: sqlite3.Connection) -> None:
+def _seed_demo_data(conn: DBConnection) -> None:
     cur = conn.cursor()
     cur.execute("SELECT COUNT(*) AS cnt FROM users")
-    if cur.fetchone()["cnt"] > 0:
+    row = cur.fetchone()
+    if row and row["cnt"] > 0:
         return
 
     now = utc_now()

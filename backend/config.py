@@ -21,10 +21,32 @@ def _load_env_file() -> None:
 
 _load_env_file()
 
-DB_PATH = os.getenv("ECOLOOP_DB_PATH", str(BASE_DIR / "ecoloop_chain.db"))
-UPLOAD_DIR = Path(os.getenv("ECOLOOP_UPLOAD_DIR", str(BASE_DIR / "uploads")))
-UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
+IS_SERVERLESS = bool(os.getenv("VERCEL") or os.getenv("AWS_LAMBDA_FUNCTION_NAME"))
+
+DATABASE_URL = (
+    os.getenv("DATABASE_URL")
+    or os.getenv("SUPABASE_DATABASE_URL")
+    or os.getenv("POSTGRES_URL")
+    or ""
+).strip()
+
+DB_PATH = os.getenv(
+    "ECOLOOP_DB_PATH",
+    "/tmp/ecoloop_chain.db" if IS_SERVERLESS else str(BASE_DIR / "ecoloop_chain.db"),
+)
+
+_default_upload_dir = "/tmp/ecoloop_uploads" if IS_SERVERLESS else str(BASE_DIR / "uploads")
+UPLOAD_DIR = Path(os.getenv("ECOLOOP_UPLOAD_DIR", _default_upload_dir))
+try:
+    UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
+except OSError:
+    UPLOAD_DIR = Path("/tmp/ecoloop_uploads")
+    UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
 
 JWT_SECRET = os.getenv("ECOLOOP_JWT_SECRET", "ecoloop_dev_secret_change_me")
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
 GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.0-flash").strip()
+
+SUPABASE_URL = os.getenv("SUPABASE_URL", "").strip().rstrip("/")
+SUPABASE_SERVICE_ROLE_KEY = os.getenv("SUPABASE_SERVICE_ROLE_KEY", "").strip()
+SUPABASE_STORAGE_BUCKET = os.getenv("SUPABASE_STORAGE_BUCKET", "ecoloop-evidence").strip()

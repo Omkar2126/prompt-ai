@@ -17,8 +17,12 @@ def _now_iso() -> str:
 def _load_image_parts(image_urls: List[str]) -> List[Dict[str, Any]]:
     parts: List[Dict[str, Any]] = []
     for url in image_urls[:4]:
-        # Resolve local /uploads/... paths from disk safely
-        if url.startswith("/uploads/"):
+        if url.startswith("data:") and ";base64," in url:
+            header, b64_data = url.split(";base64,", 1)
+            mime = header.replace("data:", "") or "image/jpeg"
+            if mime.startswith("image/"):
+                parts.append({"inline_data": {"mime_type": mime, "data": b64_data}})
+        elif url.startswith("/uploads/"):
             filename = Path(url).name
             file_path = UPLOAD_DIR / filename
             if file_path.exists() and file_path.is_file():

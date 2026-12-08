@@ -39,11 +39,12 @@ Industrial scrap and reusable by-products (metal offcuts, copper wire, steel pun
 
 ## 6. Application Architecture
 - **Frontend SPA (`src/`):** React 19 + TypeScript + Vite + Tailwind CSS v4 + React Router + Lucide React, preserving an emerald-rail glassmorphic B2B SaaS interface with light/dark theme support.
-- **Backend REST API (`main.py`, `backend/`):** FastAPI + SQLite (`ecoloop_chain.db`) with PBKDF2 password hashing, HMAC-SHA256 bearer authentication, strict role-based dependencies, local evidence file storage (`/uploads`), and a server-side Gemini Vision proxy (`backend/ai_screening.py`).
+- **Backend API (`main.py`, `backend/`, `api/index.py`):** FastAPI + Supabase PostgreSQL (`DATABASE_URL`, with automatic local SQLite fallback) with PBKDF2 password hashing, HMAC-SHA256 bearer authentication, strict role-based dependencies, Vercel Python Serverless Function entrypoint (`api/index.py`), Supabase Storage / local evidence upload, and a server-side Gemini Vision proxy (`backend/ai_screening.py`).
 
 ## 7. Technology Stack
 - **Frontend:** React 19, TypeScript, Vite 6, Tailwind CSS v4, React Router DOM, Lucide React
-- **Backend:** Python 3.14, FastAPI, Uvicorn, Pydantic, SQLite
+- **Backend:** Python 3, FastAPI, Uvicorn, Pydantic, Vercel Python Serverless (`api/index.py`)
+- **Database & Storage:** Supabase PostgreSQL (`psycopg2-binary`, with SQLite fallback for local dev) + Supabase Storage (optional)
 - **AI Integration:** Google Gemini API (`gemini-2.0-flash`) with multimodal image understanding + manual fallback
 
 ## 8. AI Implementation
@@ -65,7 +66,7 @@ Implemented in `backend/matching.py` (`evaluate_match`):
 - Returns per-factor breakdown, compatibility reasons, quantity suitability, spec compatibility, and missing information.
 
 ## 10. Database Structure
-SQLite relational schema (`backend/database.py`):
+PostgreSQL (Supabase via `DATABASE_URL`) / SQLite relational schema (`backend/database.py`), auto-initialized on startup:
 - `organizations` — onboarded industrial entities, sectors, cluster locations, regions.
 - `users` — accounts with PBKDF2 password hashes, role (`generator`, `buyer`, `collector`, `admin`), and `org_id`.
 - `scrap_lots` — structured material specs, uploaded image URLs, AI screening JSON, verifier grade/purity, status.
@@ -131,5 +132,5 @@ npm run build
 
 ## 15. Deployment Link
 - **Repository:** https://github.com/Omkar2126/prompt-ai (`main` branch)
-- **Live Frontend Deployment:** https://ecoloop-dusky.vercel.app/
-- **Backend API Setup:** Deploy `main.py` to Render (`uvicorn main:app --host 0.0.0.0 --port $PORT`) and set `VITE_API_BASE_URL` in Vercel to that live backend URL.
+- **Live Full-Stack Deployment (Vercel + Supabase):** https://ecoloop-dusky.vercel.app/
+- **Vercel Environment Variables Required:** `DATABASE_URL` (Supabase Postgres Transaction Pooler URI), `ECOLOOP_JWT_SECRET`, and `GEMINI_API_KEY` (plus optional `SUPABASE_URL` / `SUPABASE_SERVICE_ROLE_KEY` for Storage). Leave `VITE_API_BASE_URL` empty so `/api/*` routes directly to `api/index.py`.

@@ -1,8 +1,7 @@
-import sqlite3
-from typing import Dict
+from typing import Any, Dict
 
 
-def calculate_impact_metrics(conn: sqlite3.Connection) -> Dict[str, object]:
+def calculate_impact_metrics(conn: Any) -> Dict[str, object]:
     """
     Calculate verified and estimated recovery quantities directly from database records.
     Strictly separates estimated diversion from evidence-verified reuse and never fabricates CO2 figures.
