@@ -4,12 +4,12 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from fastapi import HTTPException, Request, UploadFile
+from pydantic import ValidationError
+
 ROOT_DIR = Path(__file__).resolve().parent.parent
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
-
-from fastapi import HTTPException, Request, UploadFile  # noqa: E402
-from pydantic import ValidationError  # noqa: E402
 
 _TMP_DIR = tempfile.TemporaryDirectory()
 # Force tests onto an isolated temporary SQLite DB rather than .env's live Supabase DB
