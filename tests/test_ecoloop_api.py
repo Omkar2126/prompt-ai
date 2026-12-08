@@ -12,6 +12,12 @@ from fastapi import HTTPException, Request, UploadFile  # noqa: E402
 from pydantic import ValidationError  # noqa: E402
 
 _TMP_DIR = tempfile.TemporaryDirectory()
+# Force tests onto an isolated temporary SQLite DB rather than .env's live Supabase DB
+os.environ["DATABASE_URL"] = ""
+os.environ["SUPABASE_DATABASE_URL"] = ""
+os.environ["POSTGRES_URL"] = ""
+os.environ["SUPABASE_URL"] = ""
+os.environ["SUPABASE_SERVICE_ROLE_KEY"] = ""
 os.environ["ECOLOOP_DB_PATH"] = str(Path(_TMP_DIR.name) / "test_ecoloop.db")
 os.environ["ECOLOOP_UPLOAD_DIR"] = str(Path(_TMP_DIR.name) / "uploads")
 
